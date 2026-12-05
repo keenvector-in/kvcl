@@ -157,7 +157,15 @@ const specs: WorkflowNodeSpec[] = [
     label: 'Webhook',
     kind: 'trigger',
     fields: [
-      { key: 'source', label: 'From', options: [{ value: 'keenplaza', label: 'KeenPlaza store' }] },
+      {
+        key: 'source',
+        label: 'From',
+        options: [
+          { value: 'keenplaza', label: 'KeenPlaza store' },
+          // Only KeenVector's own (platform) tenant receives these events.
+          { value: 'keenvector', label: 'KeenVector signups (platform only)' },
+        ],
+      },
       {
         key: 'event',
         label: 'Event',
@@ -166,6 +174,13 @@ const specs: WorkflowNodeSpec[] = [
           { value: 'order.confirmed', label: 'Order confirmed' },
           { value: 'order.status_changed', label: 'Order status changed' },
         ],
+        showWhen: { key: 'source', equals: 'keenplaza' },
+      },
+      {
+        key: 'event',
+        label: 'Event',
+        options: [{ value: 'workspace.created', label: 'New workspace signed up' }],
+        showWhen: { key: 'source', equals: 'keenvector' },
       },
     ],
     defaults: { source: 'keenplaza', event: '' },
@@ -229,13 +244,14 @@ const specs: WorkflowNodeSpec[] = [
     type: 'send_email',
     label: 'Send Email',
     kind: 'action',
-    preview: true,
     fields: [
       { key: 'to', label: 'To', placeholder: '{{contact.email}}' },
-      { key: 'subject', label: 'Subject' },
-      { key: 'template', label: 'Template' },
+      { key: 'subject', label: 'Subject', placeholder: 'Welcome, {{contact.name}}' },
+      { key: 'message', label: 'What should the email say?', placeholder: 'Hi {{contact.name}}, thanks for signing up…', multiline: true },
     ],
-    defaults: { to: '', subject: '', template: '' },
+    variables: messageVariables,
+    defaults: { to: '{{contact.email}}', subject: '', message: '' },
+    help: 'A new email from your verified sending domain (Settings → Email). Left empty, To is the contact’s email. On a KeenVector signup, {{contact.name}} is the business name and {{contact.email}} the owner’s email.',
   },
   {
     type: 'send_slack',

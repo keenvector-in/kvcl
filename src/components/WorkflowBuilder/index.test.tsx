@@ -65,7 +65,7 @@ describe('WorkflowBuilder', () => {
 
   it('marks steps the engine cannot run yet', () => {
     render(<WorkflowBuilder defaultValue={graph} />);
-    expect(screen.getByRole('button', { name: /^Send Email\s*Soon$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Send SMS\s*Soon$/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send WhatsApp' })).toBeInTheDocument();
   });
 
@@ -97,6 +97,7 @@ describe('NodeConfigPanel', () => {
     render(<NodeConfigPanel node={node} onChange={() => {}} onDelete={() => {}} />);
     expect(screen.getByLabelText('Event')).toBeInTheDocument();
     expect(workflowNodeCatalog.webhook_trigger.preview).toBeFalsy();
+    expect(workflowNodeCatalog.send_email.preview).toBeFalsy();
     expect(workflowNodeCatalog.send_whatsapp.variables?.names).toContain('order.awb');
   });
 

@@ -1,5 +1,10 @@
 # WorkflowBuilder changelog
 
+## 1.12.0 — 2026-12-06
+
+- **Send Email** is no longer a "Soon" preview step. It sends a new email (To, Subject, message) from the tenant's verified sending domain; To defaults to `{{contact.email}}`, and the message offers the same insert chips as other messages. The old *Template* field is now the message.
+- The **Webhook** trigger has a second source, *KeenVector signups (platform only)*, with the event *New workspace signed up*. Only KeenVector's own tenant receives it; it drives the welcome email. *Event* now shows the options of the chosen source.
+
 ## 1.11.0 — 2026-11-09
 
 - New **Comment Received** trigger: starts on a comment on your Instagram posts, optionally only on one post or for comments containing a keyword.
