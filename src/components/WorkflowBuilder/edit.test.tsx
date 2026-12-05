@@ -132,3 +132,25 @@ describe('WorkflowBuilder Slack catalog', () => {
     );
   });
 });
+
+describe('WorkflowBuilder message templates', () => {
+  const graph = (config: Record<string, string>) => ({
+    nodes: [{ id: 'e', type: 'send_email', label: 'Mail', position: { x: 0, y: 0 }, config }],
+    edges: [],
+  });
+  const templates = [{ value: 'tpl-1', label: 'Welcome' }];
+
+  it('a picked template replaces the subject and message fields', () => {
+    render(<WorkflowBuilder defaultValue={graph({ template_id: 'tpl-1' })} templates={templates} />);
+    fireEvent.click(screen.getByText('Mail'));
+    expect(screen.getByLabelText('Message')).toHaveValue('tpl-1');
+    expect(screen.queryByLabelText('Subject')).not.toBeInTheDocument();
+  });
+
+  it('without templates the step has no picker', () => {
+    render(<WorkflowBuilder defaultValue={graph({ subject: 'Hi', message: 'Hello' })} />);
+    fireEvent.click(screen.getByText('Mail'));
+    expect(screen.getByLabelText('Subject')).toHaveValue('Hi');
+    expect(screen.queryByRole('option', { name: 'Welcome' })).not.toBeInTheDocument();
+  });
+});

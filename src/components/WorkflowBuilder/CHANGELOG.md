@@ -1,5 +1,9 @@
 # WorkflowBuilder changelog
 
+## 1.13.0 — 2026-12-06
+
+- New `templates` prop (`{ value: id, label: name }[]`). Send SMS, Send WhatsApp, Send Email, Send Slack and Reply then show a **Message** picker: *Write it here* or a template. A picked template hides the step's own subject and message; workflow-engine sends the template's text for the step's channel. A template no longer in the list shows as *Deleted template*. `templateStepTypes` is exported.
+
 ## 1.12.0 — 2026-12-06
 
 - **Send Email** is no longer a "Soon" preview step. It sends a new email (To, Subject, message) from the tenant's verified sending domain; To defaults to `{{contact.email}}`, and the message offers the same insert chips as other messages. The old *Template* field is now the message.

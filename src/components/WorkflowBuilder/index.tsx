@@ -15,7 +15,7 @@ import {
   type NodeChange,
 } from '@xyflow/react';
 import { Plus, Redo2, Undo2 } from 'lucide-react';
-import { workflowNodeCatalog, workflowNodeGroups, type WorkflowNodeSpec } from './catalog';
+import { workflowNodeCatalog, workflowNodeGroups, type WorkflowFieldOption, type WorkflowNodeSpec } from './catalog';
 import { CanvasNode, NodeActionsContext, type CanvasNodeType } from './CanvasNode';
 import { NodeConfigPanel } from './NodeConfigPanel';
 import { kindStyles, typeIcons } from './styles';
@@ -35,6 +35,11 @@ export interface WorkflowBuilderProps {
   /** Right side of the toolbar — typically Test / Save / Publish. */
   actions?: ReactNode;
   className?: string;
+  /**
+   * Message templates send steps can pick (value = template id, label = name).
+   * Omit to hide the picker.
+   */
+  templates?: WorkflowFieldOption[];
 }
 
 const nodeTypes = { wf: CanvasNode };
@@ -62,7 +67,7 @@ function toGraph(nodes: CanvasNodeType[], edges: Edge[]): WorkflowGraph {
   };
 }
 
-function Builder({ defaultValue, onChange, readOnly = false, title, actions, className = '' }: WorkflowBuilderProps) {
+function Builder({ defaultValue, onChange, readOnly = false, title, actions, className = '', templates }: WorkflowBuilderProps) {
   const { screenToFlowPosition } = useReactFlow();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [nodes, setNodes] = useState<CanvasNodeType[]>(() => defaultValue.nodes.map(toCanvasNode));
@@ -321,7 +326,7 @@ function Builder({ defaultValue, onChange, readOnly = false, title, actions, cla
 
         <aside aria-label="Step settings" className="w-80 shrink-0 overflow-y-auto border-l border-line bg-surface max-md:hidden">
           {selected ? (
-            <NodeConfigPanel node={selected} onChange={patchSelected} onDelete={deleteSelected} readOnly={readOnly} />
+            <NodeConfigPanel node={selected} onChange={patchSelected} onDelete={deleteSelected} readOnly={readOnly} templates={templates} />
           ) : (
             <div className="flex h-full items-center justify-center p-6 text-center text-sm text-fg-subtle">
               {readOnly ? 'Click a step to view its settings.' : 'Click a step to edit it. Use + in the left list to add one.'}

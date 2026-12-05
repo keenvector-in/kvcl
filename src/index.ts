@@ -65,7 +65,7 @@ export { WorkflowBuilder } from './components/WorkflowBuilder/index';
 export type { WorkflowBuilderProps, WorkflowEdge, WorkflowGraph, WorkflowNode } from './components/WorkflowBuilder/index';
 export { NodeConfigPanel } from './components/WorkflowBuilder/NodeConfigPanel';
 export type { NodeConfigPanelProps } from './components/WorkflowBuilder/NodeConfigPanel';
-export { workflowNodeCatalog, workflowNodeGroups, workflowChannels } from './components/WorkflowBuilder/catalog';
+export { workflowNodeCatalog, workflowNodeGroups, workflowChannels, templateStepTypes } from './components/WorkflowBuilder/catalog';
 export type { WorkflowChannel } from './components/WorkflowBuilder/catalog';
 export type {
   WorkflowField,

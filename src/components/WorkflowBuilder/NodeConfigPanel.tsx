@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { Trash2 } from 'lucide-react';
-import { workflowNodeCatalog, type WorkflowField } from './catalog';
+import { isTemplatedField, templateStepTypes, workflowNodeCatalog, type WorkflowField, type WorkflowFieldOption } from './catalog';
 import type { WorkflowNode } from './types';
 
 export interface NodeConfigPanelProps {
@@ -8,6 +8,8 @@ export interface NodeConfigPanelProps {
   onChange: (patch: Partial<Pick<WorkflowNode, 'label' | 'config'>>) => void;
   onDelete: () => void;
   readOnly?: boolean;
+  /** Message templates a send step can use (value = template id). Omit to hide the picker. */
+  templates?: WorkflowFieldOption[];
 }
 
 // No height here: a textarea sets its own. `h-9 h-auto` together let h-9 win and squashed it to one line.
@@ -58,9 +60,25 @@ function ConfigControl({ field, value, onChange, autoFocus }: { field: WorkflowF
 }
 
 /** Settings for the selected node, driven entirely by its catalog spec. */
-export function NodeConfigPanel({ node, onChange, onDelete, readOnly = false }: NodeConfigPanelProps) {
+export function NodeConfigPanel({ node, onChange, onDelete, readOnly = false, templates }: NodeConfigPanelProps) {
   const spec = workflowNodeCatalog[node.type];
   const config = node.config ?? {};
+  const canTemplate = !!templates && templateStepTypes.has(node.type);
+  const templated = canTemplate && !!config.template_id;
+  const templateField: WorkflowField = {
+    key: 'template_id',
+    label: 'Message',
+    options: [
+      { value: '', label: 'Write it here' },
+      ...(templates ?? []),
+      // A deleted template stays selectable so the step doesn't silently change.
+      ...(config.template_id && !templates?.some((t) => t.value === config.template_id) ? [{ value: config.template_id, label: 'Deleted template' }] : []),
+    ],
+  };
+  const fields = [
+    ...(canTemplate ? [templateField] : []),
+    ...(spec?.fields ?? []).filter((f) => !(templated && isTemplatedField(f.key))),
+  ];
 
   return (
     <div className="flex h-full flex-col">
@@ -79,7 +97,7 @@ export function NodeConfigPanel({ node, onChange, onDelete, readOnly = false }: 
         <Field label="Label">
           {(id) => <input id={id} className={controlClass} value={node.label} onChange={(e) => onChange({ label: e.target.value })} />}
         </Field>
-        {spec?.fields.filter((f) => !f.showWhen || (config[f.showWhen.key] ?? '') === f.showWhen.equals).map((field, i) => (
+        {fields.filter((f) => !f.showWhen || (config[f.showWhen.key] ?? '') === f.showWhen.equals).map((field, i) => (
           <ConfigControl
             key={`${node.id}-${field.key}`}
             autoFocus={i === 0 && !readOnly}
@@ -88,7 +106,8 @@ export function NodeConfigPanel({ node, onChange, onDelete, readOnly = false }: 
             onChange={(v) => onChange({ config: { ...config, [field.key]: v } })}
           />
         ))}
-        {spec?.variables && !readOnly && (
+        {templated && <p className="text-xs text-fg-muted">Sends the template's text for this step's channel. Edit it under Templates.</p>}
+        {spec?.variables && !readOnly && !templated && (
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-fg">Insert a variable</span>
             <div className="flex flex-wrap gap-1">

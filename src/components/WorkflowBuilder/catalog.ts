@@ -17,6 +17,17 @@ export interface WorkflowField {
   showWhen?: { key: string; equals: string };
 }
 
+/**
+ * Steps that can send a message template (`config.template_id`) instead of
+ * their own text: workflow-engine sends the template's variant for the
+ * step's channel (Reply: the channel the message came from).
+ */
+export const templateStepTypes = new Set(['send_sms', 'send_whatsapp', 'send_email', 'send_slack', 'reply']);
+
+/** Fields a template replaces; hidden while a template is picked. */
+const templatedKeys = new Set(['message', 'subject', 'template']);
+export const isTemplatedField = (key: string) => templatedKeys.has(key);
+
 export interface WorkflowNodeSpec {
   /** Node type id — must match core-engine's services/workflow-engine/constant. */
   type: string;
