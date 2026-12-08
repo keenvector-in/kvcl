@@ -39,6 +39,12 @@ export interface Product {
   /** From published reviews; 0 and 0 until somebody rates it. Show nothing then (never a made-up rating). */
   rating_avg: number
   rating_count: number
+  /** After-sale rules the order service enforces per line (copied at delivery). */
+  returnable: boolean
+  return_days: number
+  warranty_months: number
+  /** KeenVector product journeys (workflow ids) picked for this product. */
+  journeys: string[]
 }
 export type ReviewStatus = 'published' | 'hidden'
 export interface Review {
@@ -85,6 +91,11 @@ export interface ProductInput {
   category_id: string | null
   brand_id: string | null
   status: ProductStatus
+  /** Optional: left out, the stored value stays (400 invalid_after_sale for an out-of-range value). */
+  returnable?: boolean
+  return_days?: number
+  warranty_months?: number
+  journeys?: string[]
 }
 export interface VariantInput {
   sku_code: string

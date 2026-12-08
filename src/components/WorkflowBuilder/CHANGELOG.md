@@ -1,5 +1,17 @@
 # WorkflowBuilder changelog
 
+## 1.16.0 — 2026-12-06
+
+- **Webhook** is now **Send webhook** and can be published. It takes one field, **Event name**, and posts a signed `workflow.webhook` event to the endpoint on Developer → Webhooks, carrying the run's order, products and contact. The URL and method fields are gone: the endpoint is set once per workspace.
+
+## 1.15.0 — 2026-12-06
+
+- New **Look up KeenPlaza order** step (Integrations, YES/NO). On a WhatsApp message it asks the linked KeenPlaza store for the sender's order — the one numbered in the message, else the newest open one — and gives later steps `{{order.*}}`, now including `{{order.last_scan}}` and `{{order.last_scan_at}}`. NO when the sender has no such order.
+
+## 1.14.0 — 2026-12-06
+
+- The **Webhook** trigger from a KeenPlaza store has a **Runs for** field: *Every order* (the order journey, as before) or *Products that choose this journey* (scope `product`): starts once when the order is delivered, for the products whose page picked the workflow. Messages offer `{{products}}`, `{{product.title}}`, `{{product.return_policy}}`, `{{product.return_days}}`, `{{product.warranty_months}}` and `{{order.store_url}}`.
+
 ## 1.13.0 — 2026-12-06
 
 - New `templates` prop (`{ value: id, label: name }[]`). Send SMS, Send WhatsApp, Send Email, Send Slack and Reply then show a **Message** picker: *Write it here* or a template. A picked template hides the step's own subject and message; workflow-engine sends the template's text for the step's channel. A template no longer in the list shows as *Deleted template*. `templateStepTypes` is exported.

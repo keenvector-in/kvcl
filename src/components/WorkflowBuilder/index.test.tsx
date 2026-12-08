@@ -109,6 +109,13 @@ describe('NodeConfigPanel', () => {
     expect(workflowNodeCatalog.campaign_details.help).toContain('{{campaign.summary}}');
   });
 
+  it('Look up KeenPlaza order is a runnable YES/NO step whose order variables later messages offer', () => {
+    const spec = workflowNodeCatalog.keenplaza_order_lookup;
+    expect(spec.preview).toBeFalsy();
+    expect(spec.branching).toBe(true);
+    expect(workflowNodeCatalog.reply.variables?.names).toContain('order.last_scan');
+  });
+
   it('Reply offers the campaign variables a Campaign details step sets', async () => {
     const onChange = vi.fn();
     const node = { id: 'r', type: 'reply', label: 'Reply', position: { x: 0, y: 0 }, config: { message: '' } };

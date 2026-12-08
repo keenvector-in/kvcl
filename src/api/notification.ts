@@ -7,7 +7,17 @@ import type { HttpClient } from './httpClient'
 export type NotifyChannel = 'whatsapp' | 'email'
 
 /** The order events a shopper is told about. Internal steps (PACKED) are deliberately absent. */
-export type NotifyEvent = 'OrderConfirmed' | 'OrderShipped' | 'OrderOutForDelivery' | 'OrderDelivered' | 'OrderCancelled' | 'ReviewPosted'
+export type NotifyEvent =
+  | 'OrderConfirmed'
+  | 'OrderShipped'
+  | 'OrderOutForDelivery'
+  | 'OrderDelivered'
+  | 'OrderCancelled'
+  | 'ReviewPosted'
+  | 'WarrantyReminder'
+  | 'WarrantyOffer'
+  | 'Birthday'
+  | 'Anniversary'
 
 export interface NotifyTemplate {
   id: string
@@ -50,8 +60,34 @@ export const NOTIFY_EVENTS: { value: NotifyEvent; label: string; when: string; t
     label: 'New product review (to you)',
     when: 'to your own support phone and e-mail (Online store → Home page → Your shop) when a shopper reviews a product',
     to: 'store'
+  },
+  {
+    value: 'WarrantyReminder',
+    label: 'Warranty ending',
+    when: 'by e-mail, the set number of days before a product’s warranty ends, through KeenVector'
+  },
+  {
+    value: 'WarrantyOffer',
+    label: 'Warranty offer',
+    when: 'with the warranty reminder, only to shoppers who agreed to marketing e-mail'
+  },
+  {
+    value: 'Birthday',
+    label: 'Birthday',
+    when: 'by e-mail on the day, only to shoppers who shared their birthday and agreed to marketing e-mail'
+  },
+  {
+    value: 'Anniversary',
+    label: 'Anniversary',
+    when: 'by e-mail on the day, only to shoppers who shared their anniversary and agreed to marketing e-mail'
   }
 ]
+
+/** Placeholders the birthday and anniversary e-mails may use. */
+export const GREETING_PLACEHOLDERS = ['store_name', 'customer_name'] as const
+
+/** Placeholders the warranty e-mails may use. */
+export const WARRANTY_PLACEHOLDERS = ['store_name', 'customer_name', 'product_title', 'expires_on', 'order_number'] as const
 
 /** Placeholders the new-review message may use. */
 export const REVIEW_PLACEHOLDERS = ['store_name', 'customer_name', 'product_title', 'rating', 'review_text', 'verified_line'] as const
@@ -87,8 +123,35 @@ export interface Campaign {
   sent_at?: string
 }
 
+/** Who sends a linked store's order messages: its own templates, or its KeenVector journeys. */
+export type OrderMessagesVia = 'store' | 'keenvector'
+export interface NotifySettings {
+  order_messages_via: OrderMessagesVia
+  /** The daily warranty reminder, sent as a KeenVector e-mail campaign. Needs a linked store. */
+  warranty_reminders: boolean
+  /** Days before a warranty ends that the reminder goes (1–90, default 30). */
+  warranty_days: number
+  /** The last run, once there has been one. */
+  warranty_run?: { at: string; through?: string; sent: number; error?: string }
+  /** Birthday and anniversary greetings, on the day. Needs a linked store. */
+  greetings: boolean
+  greetings_run?: { at: string; through?: string; sent: number; error?: string }
+  keenvector_linked: boolean
+}
+
 export function notificationApi(http: HttpClient) {
   return {
+    /** settings:view. */
+    settings: (tenantId: string) => http.request<NotifySettings>('/v1/notifications/settings', { tenantId }),
+    /** settings:update. 400 when journeys are chosen for a store not linked to KeenVector. */
+    saveSettings: (tenantId: string, via: OrderMessagesVia) =>
+      http.request<NotifySettings>('/v1/notifications/settings', { method: 'PUT', body: { order_messages_via: via }, tenantId }),
+    /** settings:update. Partial: only what is passed changes. 400 when turned on for a store not linked to KeenVector. */
+    saveWarranty: (tenantId: string, input: { warranty_reminders: boolean; warranty_days: number }) =>
+      http.request<NotifySettings>('/v1/notifications/settings', { method: 'PUT', body: input, tenantId }),
+    /** settings:update. Partial. 400 when turned on for a store not linked to KeenVector. */
+    saveGreetings: (tenantId: string, greetings: boolean) =>
+      http.request<NotifySettings>('/v1/notifications/settings', { method: 'PUT', body: { greetings }, tenantId }),
     /** settings:view. Seeded with sensible defaults the first time a store looks. */
     templates: (tenantId: string) => http.request<{ templates: NotifyTemplate[] }>('/v1/notifications/templates', { tenantId }),
     /** settings:update. Editing the wording, or turning one message off. */

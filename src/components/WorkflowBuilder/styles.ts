@@ -1,7 +1,7 @@
 import {
   AtSign, BookmarkMinus, ChartNoAxesColumn, BotMessageSquare, BrainCircuit, CalendarClock, CircleCheck, ClipboardList, Clock, CreditCard, Database,
   Flag, GitBranch, Globe, Hash, Hourglass, IndianRupee, Mail, MailCheck, Megaphone, MessageCircle, MessageSquare, MessageSquareText,
-  Plug, Reply, ScanSearch, Send, ShieldCheck, Sparkles, Split, Tag, UserCog, UserPlus, Webhook, Zap, type LucideIcon,
+  PackageSearch, Plug, Reply, ScanSearch, Send, ShieldCheck, Sparkles, Split, Tag, UserCog, UserPlus, Webhook, Zap, type LucideIcon,
 } from 'lucide-react';
 import type { WorkflowNodeKind } from './catalog';
 
@@ -51,5 +51,6 @@ export const typeIcons: Record<string, LucideIcon> = {
   http_request: Globe,
   payment_check: CreditCard,
   crm_update: Database,
+  keenplaza_order_lookup: PackageSearch,
 };
 

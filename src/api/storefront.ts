@@ -38,6 +38,17 @@ export interface KeenVectorStatus {
   link?: KeenVectorLink
 }
 
+/** The store's published KeenVector product journeys, for the product form's picker. Hide the picker
+ * unless configured and linked (no backend behind it otherwise). */
+export interface KeenVectorJourneys {
+  configured: boolean
+  linked: boolean
+  journeys: { id: string; name: string }[]
+}
+
+/** Where a KeenVector sign-in link lands: chatbot settings, or the workflow list (journeys). */
+export type KeenVectorPage = 'chatbot' | 'workflows'
+
 // A page shows on the store only when it is enabled and has something to show. The Contact page
 // shows `support` — it keeps no copy of its own.
 export interface StorePages {
@@ -171,6 +182,9 @@ export function storefrontApi(http: HttpClient) {
     // store's KeenVector chatbot settings — open it straight away, it expires in a minute.
     keenVectorStatus: (tenantId: string) => http.request<KeenVectorStatus>(`/v1/tenants/${tenantId}/keenvector`),
     retryKeenVector: (tenantId: string) => http.request<void>(`/v1/tenants/${tenantId}/keenvector/retry`, { method: 'POST' }),
-    openKeenVector: (tenantId: string) => http.request<{ url: string }>(`/v1/tenants/${tenantId}/keenvector/open`, { method: 'POST' })
+    openKeenVector: (tenantId: string, page: KeenVectorPage = 'chatbot') =>
+      http.request<{ url: string }>(`/v1/tenants/${tenantId}/keenvector/open`, { method: 'POST', body: { page } }),
+    /** products:view. */
+    keenVectorJourneys: (tenantId: string) => http.request<KeenVectorJourneys>(`/v1/tenants/${tenantId}/keenvector/journeys`)
   }
 }

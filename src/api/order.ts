@@ -82,6 +82,13 @@ export interface OrderLine {
   tax_minor: number
   line_total_minor: number
   offers: OrderOffer[]
+  /** Copied from the product when the order is delivered; before that, the defaults (returnable, 7 days). */
+  returnable: boolean
+  return_days: number
+  warranty_months: number
+  /** YYYY-MM-DD; absent without a warranty, before delivery, or once the line is returned. */
+  warranty_expires_at?: string
+  return_status: '' | 'requested' | 'returned'
 }
 
 /** Totals are pricing's at checkout, stored on the order — never recomputed in the client. */
@@ -137,8 +144,9 @@ export function orderApi(http: HttpClient) {
     /** Shopper gives up on an unpaid online order: holds and coupon uses go back, order ends PAYMENT_FAILED. */
     cancelUnpaid: (tenantId: string, id: string) => http.request<Order>(`/v1/orders/${id}/cancel-unpaid`, { method: 'POST', tenantId }),
     /** DELIVERED orders only, within 7 days. 409 return_window_closed, 400 return_reason_required. */
-    requestReturn: (tenantId: string, id: string, reason: string) =>
-      http.request<Order>(`/v1/orders/${id}/return`, { method: 'POST', body: { reason }, tenantId }),
+    /** `lines` are line ids; empty = every line not yet returned. 409 not_returnable / return_window_closed per line. */
+    requestReturn: (tenantId: string, id: string, reason: string, lines: number[] = []) =>
+      http.request<Order>(`/v1/orders/${id}/return`, { method: 'POST', body: { reason, lines }, tenantId }),
     // backoffice, orders:view
     /** orders:view. `customerId` narrows it to one shopper's history (filtered in SQL, not here). */
     storeOrders: (tenantId: string, params: { customerId?: string } = {}) =>
@@ -146,7 +154,7 @@ export function orderApi(http: HttpClient) {
         tenantId
       }),
     storeOrder: (tenantId: string, id: string) => http.request<Order>(`/v1/store/orders/${id}`, { tenantId }),
-    /** orders:update. Only NEXT_ORDER_STATUSES transitions; 409 invalid_transition otherwise. Cancel before shipment and RETURNED put stock back; RETURNED refunds online orders. */
+    /** orders:update. Only NEXT_ORDER_STATUSES transitions; 409 invalid_transition otherwise. Cancel before shipment and RETURNED put stock back; RETURNED refunds online orders. RETURNED accepts the requested lines: the order ends RETURNED, or DELIVERED again when the shopper kept some. */
     updateStatus: (tenantId: string, id: string, status: OrderStatus, note?: string) =>
       http.request<Order>(`/v1/store/orders/${id}/status`, { method: 'PATCH', body: { status, note }, tenantId })
   }
