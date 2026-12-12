@@ -10,7 +10,21 @@ export interface CustomerProfile {
   first_order_at?: string
   last_order_at?: string
   consent: Consent
+  /** Yearly dates the shopper chose to share with this store (no year). Only they can set them. */
+  occasions: Occasions
   created_at: string
+}
+
+/** A yearly date: month 1–12, day 1–31 (29 February allowed). */
+export interface DayMonth {
+  month: number
+  day: number
+}
+
+/** Birthday and anniversary, for greetings sent only with the shopper's e-mail consent. */
+export interface Occasions {
+  birthday?: DayMonth | null
+  anniversary?: DayMonth | null
 }
 
 /**
@@ -93,6 +107,9 @@ export function customerApi(http: HttpClient) {
     /** The shopper's own marketing choices; every channel is sent, so omitting one withdraws it. */
     setMyConsent: (tenantId: string, consent: { email: boolean; whatsapp: boolean; sms: boolean }) =>
       http.request<CustomerProfile>('/v1/customers/me/consent', { method: 'PUT', body: consent, tenantId }),
+    /** The shopper's own birthday and anniversary; both sent every time, null clears one. 400 for a day the month lacks. */
+    setMyOccasions: (tenantId: string, occasions: Occasions) =>
+      http.request<CustomerProfile>('/v1/customers/me/occasions', { method: 'PUT', body: occasions, tenantId }),
 
     // Backoffice (customers:view). The list carries phone and e-mail, which identity owns — if identity
     // is unreachable the rows still come back, just without contact details.

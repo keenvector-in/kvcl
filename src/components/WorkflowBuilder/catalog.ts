@@ -83,11 +83,14 @@ const conditionFields: WorkflowField[] = [
 const campaignVariableNames = ['campaign.summary', 'campaign.name', 'campaign.status', 'campaign.total', 'campaign.sent', 'campaign.failed', 'campaign.waiting', 'campaign.started'];
 
 /** Set by a Webhook trigger from KeenPlaza: the order whose status changed. */
-const orderVariableNames = ['order.number', 'order.status_label', 'order.status', 'order.previous_status', 'order.total', 'order.payment_method', 'order.courier', 'order.awb', 'order.store'];
+const orderVariableNames = ['order.number', 'order.status_label', 'order.status', 'order.previous_status', 'order.total', 'order.payment_method', 'order.courier', 'order.awb', 'order.last_scan', 'order.last_scan_at', 'order.store', 'order.store_url'];
+
+/** Set by a product-scope Webhook trigger: the products that picked this journey. */
+const productVariableNames = ['products', 'product.title', 'product.return_policy', 'product.return_days', 'product.warranty_months'];
 
 const messageVariables = {
   field: 'message',
-  names: ['contact.name', 'contact.email', 'contact.phone', 'contact.instagram', 'contact.instagram_handle', 'message.body', 'message.from', 'contact.verify_code', 'contact.claim_address', ...campaignVariableNames, ...orderVariableNames],
+  names: ['contact.name', 'contact.email', 'contact.phone', 'contact.instagram', 'contact.instagram_handle', 'message.body', 'message.from', 'contact.verify_code', 'contact.claim_address', ...campaignVariableNames, ...orderVariableNames, ...productVariableNames],
 };
 
 const textMessageFields: WorkflowField[] = [
@@ -188,6 +191,15 @@ const specs: WorkflowNodeSpec[] = [
         showWhen: { key: 'source', equals: 'keenplaza' },
       },
       {
+        key: 'scope',
+        label: 'Runs for',
+        options: [
+          { value: '', label: 'Every order' },
+          { value: 'product', label: 'Products that choose this journey' },
+        ],
+        showWhen: { key: 'source', equals: 'keenplaza' },
+      },
+      {
         key: 'event',
         label: 'Event',
         options: [{ value: 'workspace.created', label: 'New workspace signed up' }],
@@ -195,7 +207,7 @@ const specs: WorkflowNodeSpec[] = [
       },
     ],
     defaults: { source: 'keenplaza', event: '' },
-    help: 'Starts when your linked KeenPlaza store sends an order event. {{order.number}}, {{order.status_label}}, {{order.courier}}, {{order.awb}} describe the order; {{contact.name}}/{{contact.phone}} are the shopper. Use Send WhatsApp to reach them.',
+    help: 'Starts when your linked KeenPlaza store sends an order event. {{order.number}}, {{order.status_label}}, {{order.courier}}, {{order.awb}} describe the order; {{contact.name}}/{{contact.phone}} are the shopper. Use Send WhatsApp to reach them. *Runs for: Products that choose this journey* starts once when the order is delivered, for the products whose page picked this workflow: {{products}} names them, {{product.title}}, {{product.return_policy}} and {{product.warranty_months}} describe the first.',
   },
   simpleTrigger('contact_created', 'Contact Created', 'Starts when someone reaches you for the first time on any channel. {{contact.*}} has what they gave; use Send WhatsApp to reach them — there is no message to Reply to.'),
   simpleTrigger('campaign_started', 'Campaign Started'),
@@ -308,7 +320,14 @@ const specs: WorkflowNodeSpec[] = [
     defaults: { campaign: '' },
     help: 'Finds your campaign named in the message (or the text above) and gives later steps {{campaign.summary}} — a ready-to-send status line — plus {{campaign.name}}, {{campaign.status}}, {{campaign.total}}, {{campaign.sent}}, {{campaign.failed}}, {{campaign.waiting}} and {{campaign.started}}. Add a Reply with {{campaign.summary}} to answer "how is the Diwali sale going?". If no campaign matches, the summary lists your recent ones.',
   },
-  { type: 'webhook_action', label: 'Webhook', kind: 'action', preview: true, fields: httpFields, defaults: { url: '', method: 'POST' } },
+  {
+    type: 'webhook_action',
+    label: 'Send webhook',
+    kind: 'action',
+    fields: [{ key: 'event', label: 'Event name', placeholder: 'order.delivered — lowercase, digits, . _ -' }],
+    defaults: { event: '' },
+    help: 'Tells your own server, at the endpoint set on Developer → Webhooks, and moves straight on: a slow or failing server never holds up this workflow. Sends a signed workflow.webhook event (subscribe to it there) whose data is {id, event, run_id, occurred_at, order, products, contact} — the same values as {{order.*}}, {{products}} and {{contact.*}}. id is the same on a retry, so your server can ignore repeats. It carries the customer\'s name, phone and e-mail. A test run never sends it.',
+  },
   {
     type: 'update_contact',
     label: 'Update Contact',
@@ -399,6 +418,15 @@ const specs: WorkflowNodeSpec[] = [
 
   { type: 'http_request', label: 'HTTP Request', kind: 'integration', preview: true, fields: httpFields, defaults: { url: '', method: 'POST' } },
   { type: 'payment_check', label: 'Payment Check', kind: 'integration', branching: true, preview: true, fields: fieldValueFields, defaults: { field: 'payment.status', value: 'received' } },
+  {
+    type: 'keenplaza_order_lookup',
+    label: 'Look up KeenPlaza order',
+    kind: 'integration',
+    branching: true,
+    fields: [{ key: 'number', label: 'Order number in', placeholder: '{{message.body}} — finds #1A2B3C4D in the message' }],
+    defaults: { number: '' },
+    help: 'Asks your KeenPlaza store for the orders of the WhatsApp number that wrote: the one whose number is in the message, else the newest open one. YES gives later steps {{order.number}}, {{order.status_label}}, {{order.total}}, {{order.courier}}, {{order.awb}}, {{order.last_scan}} and {{order.last_scan_at}}; NO when that number has no such order. Works only for WhatsApp messages: the number is what proves whose orders these are. If KeenPlaza can\'t be reached the run stops without replying.',
+  },
   { type: 'crm_update', label: 'CRM Update', kind: 'integration', preview: true, fields: fieldValueFields, defaults: { field: '', value: '' } },
 ];
 
