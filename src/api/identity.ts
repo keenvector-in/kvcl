@@ -85,6 +85,15 @@ export function identityApi(http: HttpClient) {
         auth: false
       }),
 
+    // "Continue with Google": trades the one-time code identity put in <portal>/auth/google#code=…
+    // for a session. 401 `google_handoff_invalid` when it is unknown, used or older than 10 minutes.
+    googleExchange: (code: string) =>
+      http.request<TokenPair>('/v1/auth/google/exchange', {
+        method: 'POST',
+        body: { code, device_info: deviceInfo() },
+        auth: false
+      }),
+
     // Email sign-up: creates an account with no phone and returns its tokens (logged in). 409
     // `email_taken` when the address already has an account.
     register: (email: string, password: string) =>
