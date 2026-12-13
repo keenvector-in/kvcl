@@ -1,5 +1,13 @@
 # PasswordAuth changelog
 
+## 1.4.0 — 2026-12-13
+
+- "Continue with Google", the whole browser side of identity's `/v1/auth/google/*`: `GoogleButton`
+  (remembers where to land), `GoogleReturn` (the `/auth/google#code=` page: trades the code, stores
+  the tokens, hands back the destination), `OrDivider`, `googleErrorText` for `?error=google_*`, and
+  `safeNext`. Moved here from tenant-admin-portal so the storefront login offers Google too.
+- `identityApi` gains `googleStartUrl` and `googleExchange`; `createHttpClient` exposes `baseUrl`.
+
 ## 1.3.0 — 2026-09-30
 
 - Identity's error codes read as sentences (`invalid_credentials` → "That email and password don’t match…"); anything unmapped gets a capital letter; a network failure says so. Exported as `authErrorText`.

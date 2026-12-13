@@ -135,7 +135,7 @@ export function createHttpClient(baseUrl: string) {
     return res.json()
   }
 
-  return { request }
+  return { request, baseUrl }
 }
 
 export type HttpClient = ReturnType<typeof createHttpClient>
