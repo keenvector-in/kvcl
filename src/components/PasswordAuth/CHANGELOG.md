@@ -1,5 +1,10 @@
 # PasswordAuth changelog
 
+## 1.4.1 — 2026-12-13
+
+- `googleErrorText('google_not_allowed')` no longer mentions platform admins, which showed on storefront
+  login pages: "This account can’t sign in with Google. Log in with your email and password instead."
+
 ## 1.4.0 — 2026-12-13
 
 - "Continue with Google", the whole browser side of identity's `/v1/auth/google/*`: `GoogleButton`

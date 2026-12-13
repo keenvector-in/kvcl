@@ -566,7 +566,8 @@ const GOOGLE_ERRORS: Record<string, string> = {
   google_cancelled: 'Google sign-in was cancelled.',
   google_failed: 'Google sign-in didn’t finish. Try again.',
   google_email_unverified: 'Google hasn’t verified this account’s email address. Verify it with Google, or log in another way.',
-  google_not_allowed: 'Platform admins log in with email and password.',
+  // identity refuses Google for platform admins; a shopper's page must not talk about that.
+  google_not_allowed: 'This account can’t sign in with Google. Log in with your email and password instead.',
 };
 
 /** The sentence for a `?error=google_*` code on the login page, or undefined. */
