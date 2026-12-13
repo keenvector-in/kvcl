@@ -153,4 +153,13 @@ describe('WorkflowBuilder message templates', () => {
     expect(screen.getByLabelText('Subject')).toHaveValue('Hi');
     expect(screen.queryByRole('option', { name: 'Welcome' })).not.toBeInTheDocument();
   });
+
+  it('Send WhatsApp offers templates only, never its own text', () => {
+    const wa = { nodes: [{ id: 'w', type: 'send_whatsapp', label: 'WA', position: { x: 0, y: 0 }, config: { message: 'old text' } }], edges: [] };
+    render(<WorkflowBuilder defaultValue={wa} templates={templates} />);
+    fireEvent.click(screen.getByText('WA'));
+    expect(screen.getByLabelText('Template')).toHaveValue('');
+    expect(screen.queryByRole('option', { name: 'Write it here' })).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue('old text')).not.toBeInTheDocument();
+  });
 });

@@ -24,6 +24,9 @@ export interface WorkflowField {
  */
 export const templateStepTypes = new Set(['send_sms', 'send_whatsapp', 'send_email', 'send_slack', 'reply']);
 
+/** Steps that send a template only (workflow-engine refuses to publish them without one). */
+export const templateOnlyStepTypes = new Set(['send_whatsapp']);
+
 /** Fields a template replaces; hidden while a template is picked. */
 const templatedKeys = new Set(['message', 'subject', 'template']);
 export const isTemplatedField = (key: string) => templatedKeys.has(key);
@@ -261,7 +264,7 @@ const specs: WorkflowNodeSpec[] = [
     fields: textMessageFields,
     variables: messageVariables,
     defaults: { to: '{{message.from}}', message: '' },
-    help: 'A free-text WhatsApp message reaches the contact only within 24 hours of their last message.',
+    help: 'Sends a message template. Once Meta approves its WhatsApp text, it reaches the contact any time, not only within 24 hours of their last message.',
   },
   {
     type: 'send_email',

@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { Trash2 } from 'lucide-react';
-import { isTemplatedField, templateStepTypes, workflowNodeCatalog, type WorkflowField, type WorkflowFieldOption } from './catalog';
+import { isTemplatedField, templateOnlyStepTypes, templateStepTypes, workflowNodeCatalog, type WorkflowField, type WorkflowFieldOption } from './catalog';
 import type { WorkflowNode } from './types';
 
 export interface NodeConfigPanelProps {
@@ -64,12 +64,15 @@ export function NodeConfigPanel({ node, onChange, onDelete, readOnly = false, te
   const spec = workflowNodeCatalog[node.type];
   const config = node.config ?? {};
   const canTemplate = !!templates && templateStepTypes.has(node.type);
-  const templated = canTemplate && !!config.template_id;
+  // Send WhatsApp is template-only: Meta approves the template, so it still
+  // reaches the contact after the 24-hour window. Its old text stays hidden.
+  const templateOnly = canTemplate && templateOnlyStepTypes.has(node.type);
+  const templated = canTemplate && (templateOnly || !!config.template_id);
   const templateField: WorkflowField = {
     key: 'template_id',
-    label: 'Message',
+    label: templateOnly ? 'Template' : 'Message',
     options: [
-      { value: '', label: 'Write it here' },
+      { value: '', label: templateOnly ? 'Pick a template' : 'Write it here' },
       ...(templates ?? []),
       // A deleted template stays selectable so the step doesn't silently change.
       ...(config.template_id && !templates?.some((t) => t.value === config.template_id) ? [{ value: config.template_id, label: 'Deleted template' }] : []),
@@ -106,7 +109,13 @@ export function NodeConfigPanel({ node, onChange, onDelete, readOnly = false, te
             onChange={(v) => onChange({ config: { ...config, [field.key]: v } })}
           />
         ))}
-        {templated && <p className="text-xs text-fg-muted">Sends the template's text for this step's channel. Edit it under Templates.</p>}
+        {templated && (
+          <p className="text-xs text-fg-muted">
+            {templateOnly && !config.template_id
+              ? 'WhatsApp steps send a template only. Create one under Templates; Meta approves its WhatsApp text.'
+              : "Sends the template's text for this step's channel. Edit it under Templates."}
+          </p>
+        )}
         {spec?.variables && !readOnly && !templated && (
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-fg">Insert a variable</span>

@@ -1,5 +1,9 @@
 # WorkflowBuilder changelog
 
+## 1.17.0 — 2026-12-13
+
+- **Send WhatsApp** sends a template only. With `templates` passed, its picker is labelled **Template** and has no *Write it here*; the step's own message is hidden. workflow-engine refuses to publish the step without a template, so a Meta-approved template reaches the contact after the 24-hour window. `templateOnlyStepTypes` is exported.
+
 ## 1.16.0 — 2026-12-06
 
 - **Webhook** is now **Send webhook** and can be published. It takes one field, **Event name**, and posts a signed `workflow.webhook` event to the endpoint on Developer → Webhooks, carrying the run's order, products and contact. The URL and method fields are gone: the endpoint is set once per workspace.
