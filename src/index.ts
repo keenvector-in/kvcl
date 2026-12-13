@@ -170,6 +170,7 @@ export {
   MIN_PASSWORD_LENGTH,
   errorText as authErrorText,
   GoogleButton,
+  FacebookButton,
   GoogleReturn,
   OrDivider,
   googleErrorText,

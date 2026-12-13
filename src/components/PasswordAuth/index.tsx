@@ -568,9 +568,14 @@ const GOOGLE_ERRORS: Record<string, string> = {
   google_email_unverified: 'Google hasn’t verified this account’s email address. Verify it with Google, or log in another way.',
   // identity refuses Google for platform admins; a shopper's page must not talk about that.
   google_not_allowed: 'This account can’t sign in with Google. Log in with your email and password instead.',
+  facebook_cancelled: 'Facebook sign-in was cancelled.',
+  facebook_failed: 'Facebook sign-in didn’t finish. Try again.',
+  facebook_no_email: 'Facebook didn’t share your email address. Allow email when Facebook asks, or log in another way.',
+  facebook_email_has_account: 'This email already has an account. Log in with your password or Google.',
+  facebook_not_allowed: 'This account can’t sign in with Facebook. Log in with your email and password instead.',
 };
 
-/** The sentence for a `?error=google_*` code on the login page, or undefined. */
+/** The sentence for a `?error=google_*` or `facebook_*` code on the login page, or undefined. */
 export const googleErrorText = (code: string | null | undefined) => (code ? GOOGLE_ERRORS[code] : undefined);
 
 /** Only a same-site path may be a post-login destination (no open redirect); anything else is "/". */
@@ -611,6 +616,35 @@ export function GoogleButton({ startUrl, next }: GoogleButtonProps) {
       icon={<GoogleMark />}
     >
       Continue with Google
+    </Button>
+  );
+}
+
+/** Facebook's "f" mark in Facebook blue, as Meta's brand rules ask. */
+function FacebookMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+      <path fill="#0866FF" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.23 2.68.23v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z" />
+    </svg>
+  );
+}
+
+/**
+ * "Continue with Facebook": the same full navigation as GoogleButton, to a sign-in service that
+ * redirects to Facebook (KeenVector: edge-gateway /api/auth/facebook/start). It remembers `next`
+ * under the same key, so a return page reading it works for either provider.
+ */
+export function FacebookButton({ startUrl, next }: GoogleButtonProps) {
+  return (
+    <Button
+      as="a"
+      href={startUrl}
+      onClick={() => sessionStorage.setItem(GOOGLE_NEXT_KEY, safeNext(next))}
+      variant="outline"
+      block
+      icon={<FacebookMark />}
+    >
+      Continue with Facebook
     </Button>
   );
 }

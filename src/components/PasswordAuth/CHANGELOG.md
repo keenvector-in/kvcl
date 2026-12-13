@@ -1,5 +1,13 @@
 # PasswordAuth changelog
 
+## 1.5.0 — 2026-12-13
+
+- New `FacebookButton` (`startUrl`, `next`, same props as `GoogleButton`): "Continue with Facebook" with Facebook's
+  "f" mark. A full navigation to the sign-in service's Facebook start URL; remembers `next` like `GoogleButton`.
+- `googleErrorText` also knows identity's `facebook_*` codes (cancelled, failed, no_email, email_has_account,
+  not_allowed). `identityApi.facebookStartUrl(returnTo)`; the Facebook round trip returns to `/auth/google`, so
+  `GoogleReturn` finishes it.
+
 ## 1.4.1 — 2026-12-13
 
 - `googleErrorText('google_not_allowed')` no longer mentions platform admins, which showed on storefront

@@ -92,6 +92,13 @@ export function identityApi(http: HttpClient) {
     googleStartUrl: (returnTo: string = window.location.origin) =>
       `${http.baseUrl}/v1/auth/google/start?return_to=${encodeURIComponent(returnTo)}`,
 
+    // "Continue with Facebook": the same round trip under /v1/auth/facebook; it comes back to
+    // <returnTo>/auth/google#code=… too, so googleExchange and GoogleReturn serve both.
+    // instagram: also ask for the user's Facebook Pages, to read the Instagram account on them
+    // (the merchant console); a storefront leaves it off.
+    facebookStartUrl: (returnTo: string = window.location.origin, instagram = false) =>
+      `${http.baseUrl}/v1/auth/facebook/start?return_to=${encodeURIComponent(returnTo)}${instagram ? '&instagram=1' : ''}`,
+
     googleExchange: (code: string) =>
       http.request<TokenPair>('/v1/auth/google/exchange', {
         method: 'POST',
