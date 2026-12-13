@@ -170,8 +170,10 @@ export {
   MIN_PASSWORD_LENGTH,
   errorText as authErrorText,
   GoogleButton,
+  GoogleReturn,
   OrDivider,
   googleErrorText,
+  safeNext,
 } from './components/PasswordAuth/index';
 export type {
   PasswordLoginFormProps,
@@ -182,6 +184,7 @@ export type {
   LoginDetailsPanelProps,
   SessionsListProps,
   GoogleButtonProps,
+  GoogleReturnProps,
 } from './components/PasswordAuth/index';
 export type { InlineStatusProps, InlineStatusKind } from './components/InlineStatus/index';
 export { Skeleton } from './components/Skeleton/index';

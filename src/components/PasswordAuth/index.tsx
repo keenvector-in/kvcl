@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '../Button/index';
 import { InlineStatus } from '../InlineStatus/index';
 import { TextField } from '../TextField/index';
@@ -556,9 +556,11 @@ export function ChangePasswordForm({ changePassword, hasPassword = true, onDone 
 }
 
 // ── "Continue with Google" ──────────────────────────────────────────────────────────────────
-// Identity's /v1/auth/google/start redirects to Google and back to <portal>/auth/google#code=…,
-// which the portal trades with identityApi.googleExchange. A failure comes back as
-// <portal>/login?error=google_*.
+// The whole browser side of identity's Google sign-in, for every KeenPlaza portal:
+//   GoogleButton → identity /v1/auth/google/start → Google → identity callback →
+//   <portal>/auth/google#code=…  → GoogleReturn (identityApi.googleExchange) → signed in.
+// A failure comes back as <portal>/login?error=google_*, which googleErrorText turns into a sentence.
+// The portal only routes /auth/google to GoogleReturn and decides whether to show the button.
 
 const GOOGLE_ERRORS: Record<string, string> = {
   google_cancelled: 'Google sign-in was cancelled.',
@@ -569,6 +571,13 @@ const GOOGLE_ERRORS: Record<string, string> = {
 
 /** The sentence for a `?error=google_*` code on the login page, or undefined. */
 export const googleErrorText = (code: string | null | undefined) => (code ? GOOGLE_ERRORS[code] : undefined);
+
+/** Only a same-site path may be a post-login destination (no open redirect); anything else is "/". */
+export const safeNext = (next: string | null | undefined) =>
+  next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
+
+// Google returns to /auth/google, not to the page the login started from; that page waits here.
+const GOOGLE_NEXT_KEY = 'kvcl.google.next';
 
 /** Google's "G" mark, in Google's own colours as its branding rules require. */
 function GoogleMark() {
@@ -583,16 +592,23 @@ function GoogleMark() {
 }
 
 export interface GoogleButtonProps {
-  /** identity's /v1/auth/google/start?return_to=<this origin> */
-  href: string;
-  /** runs before the browser leaves, e.g. to remember where to go after the login */
-  onClick?: () => void;
+  /** `identityApi(http).googleStartUrl()` */
+  startUrl: string;
+  /** where to land after signing in (a same-site path); GoogleReturn hands it back */
+  next?: string | null;
 }
 
-/** A full navigation to identity, which redirects to Google. */
-export function GoogleButton({ href, onClick }: GoogleButtonProps) {
+/** "Continue with Google": a full navigation to identity, which redirects to Google. */
+export function GoogleButton({ startUrl, next }: GoogleButtonProps) {
   return (
-    <Button as="a" href={href} onClick={onClick} variant="outline" block icon={<GoogleMark />}>
+    <Button
+      as="a"
+      href={startUrl}
+      onClick={() => sessionStorage.setItem(GOOGLE_NEXT_KEY, safeNext(next))}
+      variant="outline"
+      block
+      icon={<GoogleMark />}
+    >
       Continue with Google
     </Button>
   );
@@ -605,6 +621,49 @@ export function OrDivider() {
       <span className="h-px flex-1 bg-line" />
       or
       <span className="h-px flex-1 bg-line" />
+    </div>
+  );
+}
+
+export interface GoogleReturnProps {
+  /** `identityApi(http).googleExchange` */
+  exchange: (code: string) => Promise<TokenPair>;
+  /** signed in; `next` is the safe path GoogleButton remembered, "/" if none */
+  onSignedIn: (next: string) => void;
+  /** "Back to log in" after a failure */
+  onBack: () => void;
+}
+
+/** The page at /auth/google#code=…: trades identity's one-time code for a session. */
+export function GoogleReturn({ exchange, onSignedIn, onBack }: GoogleReturnProps) {
+  const [error, setError] = useState<string | null>(null);
+  const started = useRef(false); // StrictMode runs effects twice; the code works once
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const code = new URLSearchParams(window.location.hash.slice(1)).get('code') ?? '';
+    const next = safeNext(sessionStorage.getItem(GOOGLE_NEXT_KEY));
+    sessionStorage.removeItem(GOOGLE_NEXT_KEY);
+    window.history.replaceState({}, '', next); // the code leaves the address bar and history
+    exchange(code)
+      .then((t) => {
+        setTokens(t.access_token, t.refresh_token);
+        onSignedIn(next);
+      })
+      .catch((e) => setError(errorText(e, 'Google sign-in didn’t finish. Try again.')));
+  }, [exchange, onSignedIn]);
+  return (
+    <div className="mx-auto flex max-w-sm flex-col gap-4 px-4 py-16">
+      {error ? (
+        <>
+          <InlineStatus kind="error">{error}</InlineStatus>
+          <Button variant="outline" onClick={onBack}>
+            Back to log in
+          </Button>
+        </>
+      ) : (
+        <p className="m-0 text-center text-fg-muted">Signing you in…</p>
+      )}
     </div>
   );
 }
