@@ -1,5 +1,9 @@
 # WorkflowBuilder changelog
 
+## 1.18.0 — 2026-12-14
+
+- **Send WhatsApp** may use its own text again: the picker is **Message** with *Write it here*, like other send steps. Send WhatsApp, and Reply, without a template show a warning: own text reaches the customer only within 24 hours of their last message (fine while they talk to the workflow); later updates need a Meta-approved template. workflow-engine publishes either. `templateOnlyStepTypes` is removed.
+
 ## 1.17.0 — 2026-12-13
 
 - **Send WhatsApp** sends a template only. With `templates` passed, its picker is labelled **Template** and has no *Write it here*; the step's own message is hidden. workflow-engine refuses to publish the step without a template, so a Meta-approved template reaches the contact after the 24-hour window. `templateOnlyStepTypes` is exported.

@@ -154,12 +154,19 @@ describe('WorkflowBuilder message templates', () => {
     expect(screen.queryByRole('option', { name: 'Welcome' })).not.toBeInTheDocument();
   });
 
-  it('Send WhatsApp offers templates only, never its own text', () => {
+  it('Send WhatsApp with its own text saves, with a 24-hour warning', () => {
     const wa = { nodes: [{ id: 'w', type: 'send_whatsapp', label: 'WA', position: { x: 0, y: 0 }, config: { message: 'old text' } }], edges: [] };
     render(<WorkflowBuilder defaultValue={wa} templates={templates} />);
     fireEvent.click(screen.getByText('WA'));
-    expect(screen.getByLabelText('Template')).toHaveValue('');
-    expect(screen.queryByRole('option', { name: 'Write it here' })).not.toBeInTheDocument();
-    expect(screen.queryByDisplayValue('old text')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Message')).toHaveValue('');
+    expect(screen.getByDisplayValue('old text')).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent('only within 24 hours');
+  });
+
+  it('a picked template on WhatsApp clears the warning', () => {
+    const wa = { nodes: [{ id: 'w', type: 'send_whatsapp', label: 'WA', position: { x: 0, y: 0 }, config: { template_id: 'tpl-1' } }], edges: [] };
+    render(<WorkflowBuilder defaultValue={wa} templates={templates} />);
+    fireEvent.click(screen.getByText('WA'));
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { Trash2 } from 'lucide-react';
-import { isTemplatedField, templateOnlyStepTypes, templateStepTypes, workflowNodeCatalog, type WorkflowField, type WorkflowFieldOption } from './catalog';
+import { isTemplatedField, templateStepTypes, workflowNodeCatalog, type WorkflowField, type WorkflowFieldOption } from './catalog';
 import type { WorkflowNode } from './types';
 
 export interface NodeConfigPanelProps {
@@ -64,20 +64,20 @@ export function NodeConfigPanel({ node, onChange, onDelete, readOnly = false, te
   const spec = workflowNodeCatalog[node.type];
   const config = node.config ?? {};
   const canTemplate = !!templates && templateStepTypes.has(node.type);
-  // Send WhatsApp is template-only: Meta approves the template, so it still
-  // reaches the contact after the 24-hour window. Its old text stays hidden.
-  const templateOnly = canTemplate && templateOnlyStepTypes.has(node.type);
-  const templated = canTemplate && (templateOnly || !!config.template_id);
+  const templated = canTemplate && !!config.template_id;
   const templateField: WorkflowField = {
     key: 'template_id',
-    label: templateOnly ? 'Template' : 'Message',
+    label: 'Message',
     options: [
-      { value: '', label: templateOnly ? 'Pick a template' : 'Write it here' },
+      { value: '', label: 'Write it here' },
       ...(templates ?? []),
       // A deleted template stays selectable so the step doesn't silently change.
       ...(config.template_id && !templates?.some((t) => t.value === config.template_id) ? [{ value: config.template_id, label: 'Deleted template' }] : []),
     ],
   };
+  // Free text on WhatsApp reaches a customer only within 24 hours of their
+  // last message; later updates (orders, account) need an approved template.
+  const freeTextWhatsApp = !config.template_id && (node.type === 'send_whatsapp' || node.type === 'reply');
   const fields = [
     ...(canTemplate ? [templateField] : []),
     ...(spec?.fields ?? []).filter((f) => !(templated && isTemplatedField(f.key))),
@@ -109,11 +109,11 @@ export function NodeConfigPanel({ node, onChange, onDelete, readOnly = false, te
             onChange={(v) => onChange({ config: { ...config, [field.key]: v } })}
           />
         ))}
-        {templated && (
-          <p className="text-xs text-fg-muted">
-            {templateOnly && !config.template_id
-              ? 'WhatsApp steps send a template only. Create one under Templates; Meta approves its WhatsApp text.'
-              : "Sends the template's text for this step's channel. Edit it under Templates."}
+        {templated && <p className="text-xs text-fg-muted">Sends the template's text for this step's channel. Edit it under Templates.</p>}
+        {freeTextWhatsApp && (
+          <p role="note" className="rounded-md bg-warning-soft px-2 py-1.5 text-xs text-warning-fg">
+            {node.type === 'reply' ? 'On WhatsApp, your own text' : 'Your own text'} reaches the customer only within 24 hours of their last message — fine while
+            they are talking to this workflow. For updates sent later, such as order or account updates, pick a template Meta approved.
           </p>
         )}
         {spec?.variables && !readOnly && !templated && (
