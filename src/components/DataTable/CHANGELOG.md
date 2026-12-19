@@ -1,5 +1,9 @@
 # DataTable changelog
 
+## 1.7.0 — 2026-12-19
+
+- Header size, weight, case and tracking read `--kv-table-head-size`, `--kv-table-head-weight`, `--kv-table-head-case` and `--kv-table-head-tracking`; corners read `--kv-card-radius`. Defaults unchanged.
+
 ## 1.6.0 — 2026-09-30
 
 - Expandable rows get a real "Show details" button (`aria-expanded` on the button, not on the `<tr>`), so a row is no longer a focusable pseudo-button holding other controls (axe `aria-allowed-attr`, `nested-interactive`). Mouse clicks on the row still expand it.

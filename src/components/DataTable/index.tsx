@@ -87,7 +87,7 @@ export function DataTable<T>({
   const expandable = !!(onToggleExpand && renderExpanded);
   // On a phone the header is read by screen readers only; each cell shows its own label instead.
   const head = (
-    <thead className="border-b border-line bg-fg/[0.02] text-xs uppercase tracking-wide text-fg-subtle max-sm:sr-only">
+    <thead className="border-b border-line bg-fg/[0.02] text-[length:var(--kv-table-head-size,0.75rem)] font-[var(--kv-table-head-weight,400)] [text-transform:var(--kv-table-head-case,uppercase)] tracking-[var(--kv-table-head-tracking,0.025em)] text-fg-subtle max-sm:sr-only">
       <tr>
         {expandable ? (
           <th scope="col" className="w-10 px-2 py-3">
@@ -117,7 +117,7 @@ export function DataTable<T>({
       );
     }
     return (
-      <div className={`relative overflow-x-auto rounded-2xl border border-line bg-surface ${className}`} aria-busy="true">
+      <div className={`relative overflow-x-auto rounded-[var(--kv-card-radius,1rem)] border border-line bg-surface ${className}`} aria-busy="true">
         <table className="w-full min-w-full text-left text-sm">
           {head}
           <tbody className="divide-y divide-line">
@@ -187,7 +187,7 @@ export function DataTable<T>({
   // relative: the header's sr-only labels are absolutely positioned and would otherwise escape the
   // scroller and widen the whole page on a phone.
   const table = (
-    <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface">
+    <div className="relative overflow-x-auto rounded-[var(--kv-card-radius,1rem)] border border-line bg-surface">
       <table className="w-full min-w-full text-left text-sm max-sm:block">
         {head}
         <tbody className="divide-y divide-line max-sm:block">
