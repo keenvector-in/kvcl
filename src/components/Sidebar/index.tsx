@@ -28,11 +28,44 @@ export interface SidebarProps<K extends string = string> {
   footer?: ReactNode;
   /** Accessible name of the navigation. Default "Main". */
   label?: string;
+  /**
+   * `rail` (default): the dark ink column. `light`: a white column on the page's line colour,
+   * plain group names, the current page in bold with a brand bar (the 2026-12 console redesign).
+   * The brand mark tile is the same in both.
+   */
+  tone?: 'rail' | 'light';
   className?: string;
 }
 
+const TONES = {
+  rail: {
+    aside: 'w-64 border-rail-line bg-rail text-rail-fg',
+    head: 'border-b border-rail-line py-4',
+    brand: 'text-lg font-semibold tracking-tight text-white',
+    subtitle: 'text-[9px] font-semibold uppercase tracking-[0.14em] text-rail-fg/80',
+    group: 'pt-4 text-[10px] font-extrabold uppercase tracking-[0.14em] text-rail-fg/80',
+    link: 'w-full border-l-[3px] px-5 py-2.5 font-semibold',
+    on: 'border-brand-400 bg-gradient-to-r from-brand-500/30 to-transparent text-white',
+    off: 'border-transparent text-rail-fg hover:bg-white/5 hover:text-white',
+    count: 'rounded-full bg-warm-500 px-[7px] py-px text-[10px] font-extrabold text-white',
+    footer: 'border-rail-line',
+  },
+  light: {
+    aside: 'w-64 border-line bg-surface text-fg-muted',
+    head: 'pb-2 pt-5',
+    brand: 'text-[21px] font-bold leading-tight text-fg',
+    subtitle: 'text-sm text-fg-subtle',
+    group: 'pt-5 text-[13.5px] font-semibold text-fg-subtle',
+    link: 'relative mx-2.5 w-[calc(100%-1.25rem)] rounded-md px-3 py-[7px] text-[15.5px] before:absolute before:inset-y-[7px] before:left-0 before:w-[3px] before:rounded-sm',
+    on: 'bg-surface-2 font-bold text-fg before:bg-brand-500',
+    off: 'font-medium hover:bg-surface-2 hover:text-fg',
+    count: 'text-[13.5px] font-bold text-warning',
+    footer: 'border-line',
+  },
+} as const;
+
 const linkBase =
-  'flex w-full items-center gap-2.5 border-l-[3px] px-5 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400';
+  'flex items-center gap-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400';
 
 /** Admin navigation column: brand head, grouped links, footer slot. Place it in `AppShell`. */
 export function Sidebar<K extends string>({
@@ -44,13 +77,15 @@ export function Sidebar<K extends string>({
   onSelect,
   footer,
   label = 'Main',
+  tone = 'rail',
   className = '',
 }: SidebarProps<K>) {
+  const t = TONES[tone];
   return (
     <aside
-      className={`sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-hidden border-r border-rail-line bg-rail text-rail-fg ${className}`}
+      className={`sticky top-0 flex h-screen shrink-0 flex-col overflow-hidden border-r ${t.aside} ${className}`}
     >
-      <div className="flex items-center gap-2.5 border-b border-rail-line px-5 py-4">
+      <div className={`flex items-center gap-2.5 px-5 ${t.head}`}>
         {mark ? (
           <span
             className="grid size-8 place-items-center rounded-[9px] bg-gradient-to-br from-logo-from via-logo-via to-logo-to font-extrabold text-white"
@@ -60,9 +95,9 @@ export function Sidebar<K extends string>({
           </span>
         ) : null}
         <div className="min-w-0">
-          <b className="block truncate text-lg font-semibold tracking-tight text-white">{brand}</b>
+          <b className={`block truncate ${t.brand}`}>{brand}</b>
           {subtitle ? (
-            <small className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-rail-fg/80">
+            <small className={`block ${t.subtitle}`}>
               {subtitle}
             </small>
           ) : null}
@@ -72,7 +107,7 @@ export function Sidebar<K extends string>({
         {groups.map((g, gi) => (
           <div key={g.label ?? gi}>
             {g.label ? (
-              <div className="px-5 pb-1.5 pt-4 text-[10px] font-extrabold uppercase tracking-[0.14em] text-rail-fg/80">
+              <div className={`px-5 pb-1.5 ${t.group}`}>
                 {g.label}
               </div>
             ) : null}
@@ -82,11 +117,7 @@ export function Sidebar<K extends string>({
                 <button
                   key={it.key}
                   type="button"
-                  className={`${linkBase} ${
-                    active
-                      ? 'border-brand-400 bg-gradient-to-r from-brand-500/30 to-transparent text-white'
-                      : 'border-transparent text-rail-fg hover:bg-white/5 hover:text-white'
-                  }`}
+                  className={`${linkBase} ${t.link} ${active ? t.on : t.off}`}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => onSelect(it.key)}
                 >
@@ -97,7 +128,7 @@ export function Sidebar<K extends string>({
                   ) : null}
                   <span className="truncate">{it.label}</span>
                   {it.count ? (
-                    <span className="ml-auto rounded-full bg-warm-500 px-[7px] py-px text-[10px] font-extrabold text-white">
+                    <span className={`ml-auto ${t.count}`}>
                       {it.count}
                     </span>
                   ) : null}
@@ -107,7 +138,7 @@ export function Sidebar<K extends string>({
           </div>
         ))}
       </nav>
-      {footer ? <div className="border-t border-rail-line p-4">{footer}</div> : null}
+      {footer ? <div className={`border-t p-4 ${t.footer}`}>{footer}</div> : null}
     </aside>
   );
 }

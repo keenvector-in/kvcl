@@ -1,5 +1,9 @@
 # Sidebar changelog
 
+## 1.4.0 — 2026-12-19
+
+- Opt-in `tone="light"`: white column, plain group names, current page in bold with a brand bar, counts in the warning colour. Default `rail` is unchanged.
+
 ## 1.3.0 — 2026-09-30
 
 - Group headings and the brand subtitle move from 55–60% to 80% of the rail colour to pass contrast (axe measured 3.75:1).
