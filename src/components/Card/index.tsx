@@ -10,7 +10,7 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'>
   children: ReactNode;
 }
 
-const surface = 'rounded-2xl border border-line bg-surface text-fg shadow-soft backdrop-blur-sm';
+const surface = 'rounded-[var(--kv-card-radius,1rem)] border border-line bg-surface text-fg shadow-[var(--kv-card-shadow,var(--shadow-soft))] backdrop-blur-sm';
 
 export function Card({ title, actions, padded = true, children, className = '', ...rest }: CardProps) {
   if (title || actions) {

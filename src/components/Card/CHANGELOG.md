@@ -1,5 +1,9 @@
 # Card changelog
 
+## 1.3.0 — 2026-12-19
+
+- Corner radius and shadow read `--kv-card-radius` and `--kv-card-shadow` (defaults unchanged).
+
 ## 1.2.0 — 2026-09-20
 
 - Merged with KeenPlaza's card: optional `title` + `actions` header row and `padded` (default true). A card without a title renders exactly as before.

@@ -1,5 +1,9 @@
 # Button changelog
 
+## 1.6.0 — 2026-12-19
+
+- Corner radius reads `--kv-button-radius` (default stays a pill), so a console can square its buttons without touching other portals.
+
 ## 1.5.0 — 2026-09-30
 
 - The `warm` variant uses the new `on-warm` token (white or ink by the colour's luminance) instead of always white — white on a yellow store accent was 1.5:1. Store themes also keep `primary` text readable over every stop of the gradient.
