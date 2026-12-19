@@ -10,7 +10,7 @@ describe('Card', () => {
 
   it('merges a passed className with its own', () => {
     render(<Card className="w-80">content</Card>);
-    expect(screen.getByText('content')).toHaveClass('w-80', 'rounded-2xl');
+    expect(screen.getByText('content')).toHaveClass('w-80', 'border-line');
   });
 
   it('renders a header row with title and actions', () => {
