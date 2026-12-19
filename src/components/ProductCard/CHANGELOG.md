@@ -1,5 +1,10 @@
 # ProductCard changelog
 
+## 1.4.0 — 2026-12-19
+
+- `look="open"`: no box, a tall 4:5 photo with rounded corners from `--kv-card-radius`, the text set
+  under it, a sentence-case brand line. The default `boxed` look is unchanged.
+
 ## 1.3.0 — 2026-09-30
 
 - The quick action shows at once when it takes keyboard focus (no 200 ms fade while already focused).

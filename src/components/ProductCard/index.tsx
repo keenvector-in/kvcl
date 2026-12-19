@@ -39,7 +39,31 @@ export interface ProductCardProps {
   as?: ElementType;
   linkProps?: Record<string, unknown>;
   className?: string;
+  /**
+   * `boxed` (default): bordered card with a square photo. `open`: no box, a tall 4:5 photo with the
+   * text set under it on the page, sentence-case brand line (storefront redesign).
+   */
+  look?: 'boxed' | 'open';
 }
+
+const LOOKS = {
+  boxed: {
+    card: 'overflow-hidden rounded-2xl border border-line bg-surface shadow-soft transition duration-200 hover:-translate-y-1 hover:border-brand-400/60 hover:shadow-card motion-reduce:hover:translate-y-0',
+    media: 'aspect-square bg-sunken',
+    body: 'gap-2 px-4 pb-4 pt-3',
+    eyebrow: 'text-xs font-semibold uppercase tracking-wider text-fg-subtle',
+    name: 'font-semibold',
+    overlay: 'font-bold uppercase tracking-wide',
+  },
+  open: {
+    card: '',
+    media: 'aspect-[4/5] rounded-[var(--kv-card-radius,0.75rem)] bg-sunken',
+    body: 'gap-1 pt-3',
+    eyebrow: 'text-[13px] text-fg-subtle',
+    name: 'font-medium text-[15.5px]',
+    overlay: 'font-semibold',
+  },
+};
 
 /** Product tile for grids and rails. The title is the accessible name of the link/button. */
 export function ProductCard({
@@ -60,14 +84,16 @@ export function ProductCard({
   as,
   linkProps,
   className = '',
+  look = 'boxed',
 }: ProductCardProps) {
-  const name = <span className="line-clamp-2 min-h-[2.6em] font-semibold text-fg">{title}</span>;
+  const L = LOOKS[look];
+  const name = <span className={`line-clamp-2 min-h-[2.6em] text-fg ${L.name}`}>{title}</span>;
   const Tag = as as ElementType | undefined;
   return (
     <article
-      className={`group/card relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface text-fg shadow-soft transition duration-200 hover:-translate-y-1 hover:border-brand-400/60 hover:shadow-card motion-reduce:hover:translate-y-0 ${className}`}
+      className={`group/card relative flex flex-col text-fg ${L.card} ${className}`}
     >
-      <div className="relative aspect-square overflow-hidden bg-sunken">
+      <div className={`relative overflow-hidden ${L.media}`}>
         <img
           src={image ?? placeholderImage(id, emoji)}
           srcSet={imageSrcSet}
@@ -79,7 +105,7 @@ export function ProductCard({
         {badge ? <div className="absolute left-2.5 top-2.5">{badge}</div> : null}
         {ribbon ? <div className="absolute inset-x-0 bottom-0">{ribbon}</div> : null}
         {overlay ? (
-          <div className="absolute inset-0 grid place-items-center bg-page/70 text-sm font-bold uppercase tracking-wide text-fg backdrop-blur-[1px]">
+          <div className={`absolute inset-0 grid place-items-center bg-page/70 text-sm ${L.overlay} text-fg backdrop-blur-[1px]`}>
             {overlay}
           </div>
         ) : null}
@@ -89,9 +115,9 @@ export function ProductCard({
           </div>
         ) : null}
       </div>
-      <div className="flex flex-1 flex-col gap-2 px-4 pb-4 pt-3">
+      <div className={`flex flex-1 flex-col ${L.body}`}>
         {eyebrow ? (
-          <span className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">{eyebrow}</span>
+          <span className={L.eyebrow}>{eyebrow}</span>
         ) : null}
         {Tag ? (
           <Tag {...linkProps} className="hover:underline">
