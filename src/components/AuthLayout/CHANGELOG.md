@@ -1,5 +1,14 @@
 # AuthLayout changelog
 
+## 1.3.0 — 2026-12-20
+
+- Restyle: the brand panel is a flat deep brand colour (no gradient, no glow), the console name is in
+  sentence case beside the brand, and benefits are a ruled list with warm icons instead of icon tiles.
+- `mark` is drawn as given, with no extra tile behind it.
+- Phones: the panel is a one-line header (mark, brand, console name); the headline and benefits show
+  from the `lg` breakpoint, so the form is on the first screen.
+- Form column on the surface colour; larger title.
+
 ## 1.2.0 — 2026-09-30
 
 - The page no longer scrolls sideways on a phone: the grid columns have a zero minimum, so one long label can't widen them.
