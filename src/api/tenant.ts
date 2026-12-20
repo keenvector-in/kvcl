@@ -54,8 +54,10 @@ export interface CallerPermissions {
 
 export function tenantApi(http: HttpClient) {
   return {
-    onboard: (name: string, slug: string, plan?: string) =>
-      http.request<{ tenant: Tenant; store: Store }>('/v1/tenants', { method: 'POST', body: { name, slug, plan } }),
+    // acceptTerms is the owner ticking "I agree" on the create-store form; the server refuses an
+    // owner's store without it. Platform staff (super-admin) leave it out.
+    onboard: (name: string, slug: string, plan?: string, acceptTerms?: boolean) =>
+      http.request<{ tenant: Tenant; store: Store }>('/v1/tenants', { method: 'POST', body: { name, slug, plan, accept_terms: acceptTerms } }),
 
     get: (tenantId: string) => http.request<Tenant>(`/v1/tenants/${tenantId}`),
 
