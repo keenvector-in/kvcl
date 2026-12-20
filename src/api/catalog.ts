@@ -16,6 +16,14 @@ export interface Attribute {
   is_filter: boolean
   status: AttributeStatus
   used_in: number // products with a value for it
+  /** Optional #RRGGBB per allowed value of a dropdown, for colour swatches (P12). */
+  swatches: Record<string, string>
+}
+/** One way a product's SKUs differ (P12): a dropdown attribute and the values its live SKUs use, in the attribute's order. */
+export interface ProductOption {
+  attribute_id: string
+  name: string
+  values: string[]
 }
 export interface Category {
   id: string
@@ -45,6 +53,8 @@ export interface Product {
   warranty_months: number
   /** KeenVector product journeys (workflow ids) picked for this product. */
   journeys: string[]
+  /** getProduct only: the option axes (up to 3), empty when its SKUs don't differ by options. */
+  options?: ProductOption[]
 }
 export type ReviewStatus = 'published' | 'hidden'
 export interface Review {
@@ -81,6 +91,16 @@ export interface Variant {
   width_mm?: number
   height_mm?: number
   status: VariantStatus
+  /** attribute_id → value, one per option axis of the product; {} when the product has none. */
+  options: Record<string, string>
+}
+/** One row of the variant matrix (POST …/variants/bulk). */
+export interface BulkVariantInput {
+  sku_code: string
+  price_minor?: number
+  mrp_minor?: number
+  weight_grams?: number
+  options: Record<string, string>
 }
 
 // Full-update inputs (PUT): the admin always sends every editable field.
@@ -105,6 +125,8 @@ export interface VariantInput {
   width_mm: number
   height_mm: number
   status: VariantStatus
+  /** Omit to keep the SKU's option values; send all of them to change. */
+  options?: Record<string, string>
 }
 export interface ProductSpec {
   attribute_id: string
@@ -117,6 +139,8 @@ export interface AttributeInput {
   data_type: AttributeDataType
   options: string[]
   is_filter: boolean
+  /** Optional #RRGGBB per allowed value (dropdowns only). */
+  swatches?: Record<string, string>
 }
 export interface CategoryInput {
   name: string
@@ -146,7 +170,8 @@ export function catalogApi(http: HttpClient, opts: { includeUnpublished?: boolea
     createAttribute: (tenantId: string, input: AttributeInput) =>
       http.request<Attribute>('/v1/attributes', { method: 'POST', body: input, tenantId }),
     // The input type can't change after creation; a dropdown value still used by a product can't be removed.
-    updateAttribute: (tenantId: string, attributeId: string, input: { name: string; options: string[]; is_filter: boolean; status: AttributeStatus }) =>
+    // swatches omitted keeps the stored shades.
+    updateAttribute: (tenantId: string, attributeId: string, input: { name: string; options: string[]; is_filter: boolean; status: AttributeStatus; swatches?: Record<string, string> }) =>
       http.request<Attribute>(`/v1/attributes/${attributeId}`, { method: 'PUT', body: input, tenantId }),
     // 409 attribute_in_use while any product has a value for it.
     deleteAttribute: (tenantId: string, attributeId: string) =>
@@ -185,12 +210,22 @@ export function catalogApi(http: HttpClient, opts: { includeUnpublished?: boolea
 
     listVariants: (tenantId: string, productId: string) =>
       http.request<{ variants: Variant[] }>(read(`/v1/products/${productId}/variants`), { tenantId, auth: all }),
-    createVariant: (tenantId: string, productId: string, skuCode: string, priceMinor: number, mrpMinor: number) =>
+    // options: one value per option axis when the product has axes (400 invalid_options, 409 duplicate_options).
+    createVariant: (tenantId: string, productId: string, skuCode: string, priceMinor: number, mrpMinor: number, options?: Record<string, string>) =>
       http.request<Variant>(`/v1/products/${productId}/variants`, {
         method: 'POST',
-        body: { sku_code: skuCode, price_minor: priceMinor, mrp_minor: mrpMinor },
+        body: { sku_code: skuCode, price_minor: priceMinor, mrp_minor: mrpMinor, options },
         tenantId
       }),
+    /** The variant matrix: up to 100 SKUs, all saved or none (409 names the clashing row). */
+    createVariants: (tenantId: string, productId: string, variants: BulkVariantInput[]) =>
+      http.request<{ variants: Variant[] }>(`/v1/products/${productId}/variants/bulk`, { method: 'POST', body: { variants }, tenantId }),
+    /**
+     * Which dropdown attributes (up to 3, in order) the product's SKUs differ by. 409 options_in_use
+     * while a live SKU carries values: discontinue those first.
+     */
+    setProductOptions: (tenantId: string, productId: string, axes: string[]) =>
+      http.request<{ options: ProductOption[] }>(`/v1/products/${productId}/options`, { method: 'PUT', body: { axes }, tenantId }),
     updateVariant: (tenantId: string, productId: string, variantId: string, input: VariantInput) =>
       http.request<Variant>(`/v1/products/${productId}/variants/${variantId}`, { method: 'PUT', body: input, tenantId }),
 

@@ -25,6 +25,9 @@ export interface MediaAsset {
   alt: string
   sort_order: number
   created_at: string
+  /** Product pictures only (P12): shown when this option value is picked; absent = shown for every option. */
+  option_attribute_id?: string
+  option_value?: string
 }
 
 /** `srcset` across the three sizes, so a phone doesn't download the 1600px copy. */
@@ -48,6 +51,9 @@ export function mediaApi(http: HttpClient) {
       if (input.alt) body.set('alt', input.alt)
       return http.request<MediaAsset>('/v1/media', { method: 'POST', body, tenantId })
     },
+    /** Show a product picture only for one option value (Colour = Red); attributeId '' clears it. */
+    setOption: (tenantId: string, id: string, attributeId: string, value: string) =>
+      http.request<MediaAsset>(`/v1/media/${id}/option`, { method: 'PUT', body: { attribute_id: attributeId, value }, tenantId }),
     /** One thing's images, in display order. */
     forOwner: (tenantId: string, ownerType: MediaOwnerType, ownerId: string) =>
       http.request<{ assets: MediaAsset[] }>(`/v1/media?owner_type=${ownerType}&owner_id=${ownerId}`, { tenantId }),
