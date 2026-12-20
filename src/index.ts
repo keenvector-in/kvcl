@@ -111,7 +111,7 @@ export type { Tenant, Store, Membership, FeatureFlag, TenantStatus, MembershipSt
 export { storefrontApi } from './api/storefront';
 export type { Storefront, StoreContent, StorePages, StoreEnquiry, EnquiryStatus, EnquiryInput, EnquiryAnswer, StoreFormField, FormFieldType, KeenVectorLink, KeenVectorStatus, KeenVectorJourneys, KeenVectorPage, TenantDomain } from './api/storefront';
 export { catalogApi } from './api/catalog';
-export type { Brand, Category, Product, Variant, ProductStatus, VariantStatus, CategoryStatus, Attribute, AttributeDataType, AttributeStatus, AttributeInput, ProductSpec, ProductInput, VariantInput, CategoryInput, Review, ReviewStatus, RatingSummary, ReviewInput } from './api/catalog';
+export type { Brand, Category, Product, Variant, ProductStatus, VariantStatus, CategoryStatus, Attribute, AttributeDataType, AttributeStatus, AttributeInput, ProductSpec, ProductInput, VariantInput, ProductOption, BulkVariantInput, CategoryInput, Review, ReviewStatus, RatingSummary, ReviewInput } from './api/catalog';
 export { pricingApi } from './api/pricing';
 export type { PriceBreakdown, PriceList, Offer, OfferInput, OfferTarget, OfferTargetType, OfferStatus, DiscountType, ShippingMethod, Coupon, TaxRule } from './api/pricing';
 export { inventoryApi } from './api/inventory';
@@ -136,8 +136,8 @@ export { paymentApi } from './api/payment';
 export type { PaymentAccount, PaymentMode } from './api/payment';
 
 export { brandColors, radius, shadow, motion, fontFamily, placeholderImage } from './tokens/brand';
-export { THEME_PRESETS, DEFAULT_THEME, isValidTheme, themeVariables } from './tokens/storeTheme';
-export type { StoreTheme } from './tokens/storeTheme';
+export { THEME_PRESETS, DEFAULT_THEME, STORE_FONTS, isValidTheme, storeFontHref, themeVariables } from './tokens/storeTheme';
+export type { StoreTheme, StoreFont } from './tokens/storeTheme';
 
 /* ---- merged-in KeenPlaza components ---------------------------------- */
 export { TextField, TextArea } from './components/TextField/index';

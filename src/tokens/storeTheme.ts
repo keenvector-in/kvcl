@@ -4,7 +4,25 @@ export interface StoreTheme {
   secondary: string
   accent: string
   corners?: 'sharp' | 'default' | 'round'
+  /** Heading face (P12). Absent = the template's own headings. */
+  font?: StoreFont
 }
+
+export type StoreFont = 'inter' | 'grotesk' | 'serif' | 'rounded'
+
+/**
+ * The heading faces a store can pick (tenant service accepts exactly these ids). `family` is the
+ * CSS stack for `--kv-font-display`; `href` is the Google Fonts stylesheet that loads it.
+ */
+export const STORE_FONTS: { id: StoreFont; name: string; family: string; href: string }[] = [
+  { id: 'inter', name: 'Clean', family: '"Inter", ui-sans-serif, system-ui, sans-serif', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@600..800&display=swap' },
+  { id: 'grotesk', name: 'Grotesk', family: '"Space Grotesk", ui-sans-serif, system-ui, sans-serif', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600..700&display=swap' },
+  { id: 'serif', name: 'Serif', family: '"Fraunces", Georgia, serif', href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&display=swap' },
+  { id: 'rounded', name: 'Rounded', family: '"Nunito", ui-rounded, system-ui, sans-serif', href: 'https://fonts.googleapis.com/css2?family=Nunito:wght@700..900&display=swap' }
+]
+
+/** The stylesheet a theme's heading font needs, or null for the template's own. */
+export const storeFontHref = (theme?: StoreTheme | null) => STORE_FONTS.find((f) => f.id === theme?.font)?.href ?? null
 
 // Store theme maths, ported from keenplaza-claude/prototype/js/theme.js. Lives in kvcl so the
 // storefront (tenant-web-portal) and the admin preview (tenant-admin-portal) derive identical tokens.
@@ -31,7 +49,7 @@ const RADII = {
 const isHexColor = (c: unknown): c is string => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)
 
 export function isValidTheme(t?: StoreTheme | null): t is StoreTheme {
-  return !!t && isHexColor(t.primary) && isHexColor(t.secondary) && isHexColor(t.accent) && (!t.corners || t.corners in RADII)
+  return !!t && isHexColor(t.primary) && isHexColor(t.secondary) && isHexColor(t.accent) && (!t.corners || t.corners in RADII) && (!t.font || STORE_FONTS.some((f) => f.id === t.font))
 }
 
 const hex2rgb = (h: string) => {
@@ -112,5 +130,11 @@ export function themeVariables(theme?: StoreTheme | null): Record<string, string
   }
   Object.entries(p).forEach(([k, v]) => (vars[`--kv-brand-${k}`] = v))
   Object.entries(RADII[theme.corners ?? 'default']).forEach(([k, v]) => (vars[`--kv-radius-${k}`] = v))
+  const font = STORE_FONTS.find((f) => f.id === theme.font)
+  if (font) {
+    // kvcl resolves --font-display once at the root, so the scope re-points it as well.
+    vars['--kv-font-display'] = font.family
+    vars['--font-display'] = font.family
+  }
   return vars
 }
