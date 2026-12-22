@@ -1,5 +1,10 @@
 # AuthLayout changelog
 
+## 1.3.1 — 2026-12-20
+
+- With `as="div"` (inside an app that has its own header) the brand panel is hidden below `lg`, so a
+  storefront's login doesn't show the store name twice on a phone.
+
 ## 1.3.0 — 2026-12-20
 
 - Restyle: the brand panel is a flat deep brand colour (no gradient, no glow), the console name is in
