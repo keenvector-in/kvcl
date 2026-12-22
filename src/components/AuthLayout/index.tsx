@@ -7,7 +7,7 @@ export interface AuthBenefit {
 }
 
 export interface AuthLayoutProps {
-  /** The form column's element: `main` for a standalone login page, `div` inside an app that already has its own `<main>`. */
+  /** The form column's element: `main` for a standalone login page, `div` inside an app that already has its own `<main>` (and header: the brand panel then shows only from `lg`). */
   as?: 'main' | 'div';
   /** Product or store name shown in the brand panel and above the form. */
   brand: ReactNode;
@@ -47,7 +47,8 @@ export function AuthLayout({
     <div
       className={`grid min-h-screen grid-cols-[minmax(0,1fr)] content-start bg-surface text-fg lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:content-stretch ${className}`}
     >
-      <aside className="flex flex-col gap-10 bg-brand-950 px-5 py-4 text-white lg:px-14 lg:py-14">
+      {/* Inside an app (as="div") the page already has a header with the brand: the panel waits for lg. */}
+      <aside className={`flex flex-col gap-10 bg-brand-950 px-5 py-4 text-white lg:px-14 lg:py-14 ${Column === 'div' ? 'max-lg:hidden' : ''}`}>
         <div className="flex items-center gap-3">
           {mark ? (
             <span className="flex-none" aria-hidden="true">
