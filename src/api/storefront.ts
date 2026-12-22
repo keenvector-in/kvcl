@@ -29,6 +29,12 @@ export interface KeenVectorLink {
   site_slug?: string
   status: 'pending' | 'linked' | 'failed'
   last_error?: string
+  /**
+   * The store's KeenVector login: 'set' = the owner's e-mail; 'none' = a stand-in address (the owner
+   * has no e-mail yet; one added later replaces it within a day); 'taken' = a stand-in because that
+   * e-mail already has its own KeenVector account. '' = not known yet.
+   */
+  owner_email_status?: '' | 'set' | 'none' | 'taken'
   attempts: number
   updated_at: string
 }
