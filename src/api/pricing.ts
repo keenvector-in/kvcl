@@ -131,8 +131,43 @@ export interface PriceList {
 // compute() and getEffectivePrice() are public — a storefront needs live
 // price without a login (pricing.md#scope: pricing is the single source of
 // truth for money, cart/order persist whatever it returns, never re-derive).
+/** HSN GST: a code from KeenPlaza's HSN/SAC list with its dated rates (oldest first). */
+export interface HsnRate {
+  id: string
+  code: string
+  rate_bps: number
+  effective_from: string
+  min_unit_price_minor?: number
+  max_unit_price_minor?: number
+  notification: string
+  created_by: string
+  created_at: string
+}
+export interface HsnCode {
+  code: string
+  kind: 'goods' | 'service'
+  description: string
+  uqc: string
+  rates: HsnRate[]
+  updated_at: string
+}
+
+/**
+ * The rates in force on `day` (YYYY-MM-DD, IST): every row of the latest date on or before it (a new
+ * date replaces the whole set, price bands included); within that date the newest row per band wins.
+ * For display only: pricing applies the same rule server-side and decides the tax.
+ */
+export function hsnRatesOn(code: HsnCode, day: string): HsnRate[] {
+  const past = code.rates.filter((r) => r.effective_from <= day)
+  const latest = past.reduce((d, r) => (r.effective_from > d ? r.effective_from : d), '')
+  const byBand = new Map<string, HsnRate>()
+  for (const r of past) if (r.effective_from === latest) byBand.set(`${r.min_unit_price_minor ?? ''}-${r.max_unit_price_minor ?? ''}`, r)
+  return [...byBand.values()]
+}
+
 export function pricingApi(http: HttpClient) {
   return {
+    listHsnCodes: () => http.request<{ codes: HsnCode[] }>('/v1/hsn-codes'),
     compute: (tenantId: string, variantId: string, qty: number, categoryId?: string, couponCode?: string) =>
       http.request<PriceBreakdown>('/v1/compute', {
         method: 'POST',
