@@ -55,6 +55,27 @@ export interface Product {
   journeys: string[]
   /** getProduct only: the option axes (up to 3), empty when its SKUs don't differ by options. */
   options?: ProductOption[]
+  /** HSN GST: the platform category the product is taxed under, and a code the owner chose instead of its default. */
+  master_category_id?: string
+  hsn_override: string
+}
+/** HSN GST slice 2: a platform category as one store sees it. The store's own categories are display collections. */
+export interface StoreCategory {
+  id: string
+  parent_id?: string
+  name: string
+  slug: string
+  /** The HSN code KeenPlaza suggests; '' = not set yet. */
+  default_hsn: string
+  sort_order: number
+  active: boolean
+  updated_at: string
+  enabled: boolean
+  confirmed_hsn: string
+  /** The owner agreed to the code as it is now. False again once KeenPlaza changes the code. */
+  confirmed: boolean
+  confirmed_by?: string
+  confirmed_at?: string
 }
 export type ReviewStatus = 'published' | 'hidden'
 export interface Review {
@@ -186,6 +207,16 @@ export function catalogApi(http: HttpClient, opts: { includeUnpublished?: boolea
     // 409 category_in_use while it still has products or subcategories.
     deleteCategory: (tenantId: string, categoryId: string) =>
       http.request<void>(`/v1/categories/${categoryId}`, { method: 'DELETE', tenantId }),
+
+    /** HSN GST: every platform category with this store's switch and confirmation. */
+    listStoreCategories: (tenantId: string) =>
+      http.request<{ categories: StoreCategory[] }>('/v1/store-categories', { tenantId }),
+    /** confirm = agree to the category's HSN code as it is now (409 no_hsn_code when it has none). */
+    setStoreCategory: (tenantId: string, masterCategoryId: string, enabled: boolean, confirm: boolean) =>
+      http.request<void>(`/v1/store-categories/${masterCategoryId}`, { method: 'PUT', body: { enabled, confirm }, tenantId }),
+    /** null category = none; '' override = use the category's code. */
+    setProductTax: (tenantId: string, productId: string, masterCategoryId: string | null, hsnOverride: string) =>
+      http.request<Product>(`/v1/products/${productId}/tax`, { method: 'PUT', body: { master_category_id: masterCategoryId, hsn_override: hsnOverride }, tenantId }),
 
     listProducts: (tenantId: string, limit = 20, offset = 0) =>
       http.request<{ products: Product[] }>(read(`/v1/products?limit=${limit}&offset=${offset}`), { tenantId, auth: all }),
