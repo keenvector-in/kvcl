@@ -176,6 +176,9 @@ export function pricingApi(http: HttpClient) {
         auth: false
       }),
 
+    /** Live prices of up to 100 SKUs in one call; a SKU with no price is left out. */
+    getEffectivePrices: (tenantId: string, variantIds: string[]) =>
+      http.request<{ prices: PriceList[] }>(`/v1/price-lists?variant_ids=${variantIds.join(',')}`, { tenantId }),
     getEffectivePrice: (tenantId: string, variantId: string) =>
       http.request<PriceList>(`/v1/price-lists/${variantId}`, { tenantId, auth: false }),
 

@@ -239,6 +239,9 @@ export function catalogApi(http: HttpClient, opts: { includeUnpublished?: boolea
     setSpecifications: (tenantId: string, productId: string, specs: { attribute_id: string; value: string }[]) =>
       http.request<{ specifications: ProductSpec[] }>(`/v1/products/${productId}/specifications`, { method: 'PUT', body: { specifications: specs }, tenantId }),
 
+    /** Every SKU of up to 100 products in one call. */
+    listVariantsOf: (tenantId: string, productIds: string[]) =>
+      http.request<{ variants: Variant[] }>(read(`/v1/products/variants?product_ids=${productIds.join(',')}`), { tenantId, auth: all }),
     listVariants: (tenantId: string, productId: string) =>
       http.request<{ variants: Variant[] }>(read(`/v1/products/${productId}/variants`), { tenantId, auth: all }),
     // options: one value per option axis when the product has axes (400 invalid_options, 409 duplicate_options).
