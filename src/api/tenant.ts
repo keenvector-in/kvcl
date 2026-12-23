@@ -52,8 +52,36 @@ export interface CallerPermissions {
   permissions: string[]
 }
 
+/** HSN GST slice 3: the store's GST registration. A store that never set it is unregistered and charges no GST. */
+export type GstStatus = 'unregistered' | 'registered' | 'composition'
+export interface StoreGst {
+  status: GstStatus
+  gstin: string
+  legal_name: string
+  /** GST state code of the business address ('' = not given); the GSTIN's first two digits when registered. */
+  state_code: string
+  /** Aggregate turnover above ₹5 crore: HSN codes need 6 digits on returns instead of 4. */
+  turnover_above_5cr: boolean
+  updated_by?: string
+  updated_at?: string
+}
+/** GST state codes and names, for a state picker. 97 is "Other territory". */
+export const GST_STATES: { code: string; name: string }[] = [
+  ['35', 'Andaman and Nicobar Islands'], ['37', 'Andhra Pradesh'], ['12', 'Arunachal Pradesh'], ['18', 'Assam'], ['10', 'Bihar'],
+  ['04', 'Chandigarh'], ['22', 'Chhattisgarh'], ['26', 'Dadra and Nagar Haveli and Daman and Diu'], ['07', 'Delhi'], ['30', 'Goa'],
+  ['24', 'Gujarat'], ['06', 'Haryana'], ['02', 'Himachal Pradesh'], ['01', 'Jammu and Kashmir'], ['20', 'Jharkhand'], ['29', 'Karnataka'],
+  ['32', 'Kerala'], ['38', 'Ladakh'], ['31', 'Lakshadweep'], ['23', 'Madhya Pradesh'], ['27', 'Maharashtra'], ['14', 'Manipur'],
+  ['17', 'Meghalaya'], ['15', 'Mizoram'], ['13', 'Nagaland'], ['21', 'Odisha'], ['34', 'Puducherry'], ['03', 'Punjab'], ['08', 'Rajasthan'],
+  ['11', 'Sikkim'], ['33', 'Tamil Nadu'], ['36', 'Telangana'], ['16', 'Tripura'], ['09', 'Uttar Pradesh'], ['05', 'Uttarakhand'],
+  ['19', 'West Bengal'], ['97', 'Other territory']
+].map(([code, name]) => ({ code, name }))
+
 export function tenantApi(http: HttpClient) {
   return {
+    getGst: (tenantId: string) => http.request<StoreGst>(`/v1/tenants/${tenantId}/gst`),
+    /** 400 invalid_gst with the reason (bad GSTIN check digit, unknown state). */
+    setGst: (tenantId: string, g: Pick<StoreGst, 'status' | 'gstin' | 'legal_name' | 'state_code' | 'turnover_above_5cr'>) =>
+      http.request<StoreGst>(`/v1/tenants/${tenantId}/gst`, { method: 'PUT', body: g }),
     // acceptTerms is the owner ticking "I agree" on the create-store form; the server refuses an
     // owner's store without it. Platform staff (super-admin) leave it out.
     onboard: (name: string, slug: string, plan?: string, acceptTerms?: boolean) =>

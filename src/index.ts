@@ -106,8 +106,8 @@ export { createHttpClient, setTokens, clearTokens, isLoggedIn, onSessionLost } f
 export type { HttpClient, RequestOptions } from './api/httpClient';
 export { identityApi, deviceInfo } from './api/identity';
 export type { TokenPair, OtpRequestResponse, ForgotPasswordResponse, Session, Me } from './api/identity';
-export { tenantApi } from './api/tenant';
-export type { Tenant, Store, Membership, FeatureFlag, TenantStatus, MembershipStatus, CallerPermissions, MemberTenant } from './api/tenant';
+export { tenantApi, GST_STATES } from './api/tenant';
+export type { Tenant, Store, Membership, FeatureFlag, TenantStatus, MembershipStatus, CallerPermissions, MemberTenant, StoreGst, GstStatus } from './api/tenant';
 export { storefrontApi } from './api/storefront';
 export type { Storefront, StoreContent, StorePages, StoreEnquiry, EnquiryStatus, EnquiryInput, EnquiryAnswer, StoreFormField, FormFieldType, KeenVectorLink, KeenVectorStatus, KeenVectorJourneys, KeenVectorPage, TenantDomain } from './api/storefront';
 export { catalogApi } from './api/catalog';
