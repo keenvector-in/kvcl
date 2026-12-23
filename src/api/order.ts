@@ -154,10 +154,48 @@ export function orderApi(http: HttpClient) {
         tenantId
       }),
     storeOrder: (tenantId: string, id: string) => http.request<Order>(`/v1/store/orders/${id}`, { tenantId }),
+    /** orders:view. `month` is YYYY-MM (India time). Sales for the store's accountant; 400 invalid_month. */
+    gstReport: (tenantId: string, month: string) =>
+      http.request<GstReport>(`/v1/store/orders/gst-report?month=${encodeURIComponent(month)}`, { tenantId }),
     /** orders:update. Only NEXT_ORDER_STATUSES transitions; 409 invalid_transition otherwise. Cancel before shipment and RETURNED put stock back; RETURNED refunds online orders. RETURNED accepts the requested lines: the order ends RETURNED, or DELIVERED again when the shopper kept some. */
     updateStatus: (tenantId: string, id: string, status: OrderStatus, note?: string) =>
       http.request<Order>(`/v1/store/orders/${id}/status`, { method: 'PATCH', body: { status, note }, tenantId })
   }
+}
+
+/** One sale in a GST report month: taxable = lines after discounts (pricing adds no tax to delivery). */
+export interface GstReportRow {
+  order_id: string
+  date: string
+  customer: string
+  state: string
+  pincode: string
+  payment_method: string
+  status: OrderStatus
+  taxable_minor: number
+  tax_minor: number
+  shipping_minor: number
+  total_minor: number
+  /** lines of this order taken back, whenever that happened */
+  returned_taxable_minor: number
+  returned_tax_minor: number
+  refund_minor: number
+}
+export interface GstStateTotal {
+  state: string
+  orders: number
+  taxable_minor: number
+  tax_minor: number
+  shipping_minor: number
+  returned_taxable_minor: number
+  returned_tax_minor: number
+}
+/** Orders save one tax total per line: no HSN, rate or CGST/SGST/IGST split, so this is not a GSTR-1 file. */
+export interface GstReport {
+  month: string
+  rows: GstReportRow[]
+  by_state: GstStateTotal[]
+  total: GstStateTotal
 }
 
 /** What a shipment may move to from each status (mirrors logistics' domain). */
