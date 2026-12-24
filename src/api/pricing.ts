@@ -189,6 +189,13 @@ export function pricingApi(http: HttpClient) {
         tenantId
       }),
 
+    /** What the store pays per unit, by SKU (at most 100); SKUs without a cost are missing. analytics:view, never public. */
+    getCosts: (tenantId: string, variantIds: string[]) =>
+      http.request<{ costs: Record<string, number> }>(`/v1/variant-costs?variant_ids=${variantIds.join(',')}`, { tenantId }),
+    /** analytics:view and products:update. null removes the cost. */
+    setCost: (tenantId: string, variantId: string, costMinor: number | null) =>
+      http.request<void>('/v1/variant-costs', { method: 'PUT', body: { variant_id: variantId, cost_minor: costMinor }, tenantId }),
+
     // Upserts per (category, region); settings:update.
     setTaxRule: (tenantId: string, rateBps: number, region: string, categoryId?: string) =>
       http.request<TaxRule>('/v1/tax-rules', { method: 'POST', body: { rate_bps: rateBps, region, category_id: categoryId }, tenantId }),
