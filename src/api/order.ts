@@ -278,7 +278,7 @@ export const NEXT_SHIPMENT_STATUSES: Partial<Record<ShipmentStatus, ShipmentStat
 
 /** A store's courier API account, masked (Settings → Shipping providers). */
 export interface CourierAccount {
-  provider: 'bluedart'
+  provider: 'bluedart' | 'shiprocket'
   login_id: string
   license_key_masked: string
   customer_code: string
@@ -307,6 +307,42 @@ export interface BlueDartInput {
   base_url?: string
 }
 
+/** A pickup address saved in the store's Shiprocket account; nickname names it there. */
+export interface PickupLocation {
+  nickname: string
+  name: string
+  address: string
+  city: string
+  pincode: string
+  phone: string
+}
+
+/** One courier's live price for one order. */
+export interface CourierOption {
+  courier_id: number
+  name: string
+  /** everything the courier charges the store, the cash-on-delivery fee included */
+  rate_minor: number
+  cod_fee_minor: number
+  etd: string
+  days: number
+  rating: number
+  surface: boolean
+  recommended: boolean
+}
+
+export interface ShippingQuote {
+  /** 0 = no weight known: ask for it, options is then empty */
+  weight_grams: number
+  weight_known: boolean
+  box_known: boolean
+  cod: boolean
+  /** the pickup address's nickname */
+  from: string
+  /** cheapest first */
+  options: CourierOption[]
+}
+
 // Shipments (logistics service, shipping:* permissions). Creating one moves the order to SHIPPED;
 // scans move it to OUT_FOR_DELIVERY / DELIVERED — the storefront order page shows them.
 export function logisticsApi(http: HttpClient) {
@@ -316,6 +352,12 @@ export function logisticsApi(http: HttpClient) {
     /** Order must be CONFIRMED or PACKED. 409 duplicate_shipment if it already has one. eta is YYYY-MM-DD. */
     create: (tenantId: string, input: { order_id: string; courier: string; awb: string; eta?: string }) =>
       http.request<Shipment>('/v1/store/shipments', { method: 'POST', body: input, tenantId }),
+    /** Live courier prices for an order from the store's Shiprocket account. Books nothing. 404 when not connected. */
+    quote: (tenantId: string, orderId: string, weightGrams?: number) =>
+      http.request<ShippingQuote>(`/v1/store/shipments/quote?order_id=${orderId}${weightGrams ? `&weight_grams=${weightGrams}` : ''}`, { tenantId }),
+    /** Books the chosen courier: this charges the store's Shiprocket wallet. `warning` = booked, but something is left to do. */
+    book: (tenantId: string, input: { order_id: string; courier_id: number; weight_grams: number }) =>
+      http.request<Shipment & { warning?: string }>('/v1/store/shipments', { method: 'POST', body: input, tenantId }),
     /**
      * Voids the waybill with the courier and cancels the shipment; the order goes back to PACKED so it
      * can be booked again. Only before pickup: 409 invalid_transition afterwards, 422 courier_rejected
@@ -332,6 +374,10 @@ export function logisticsApi(http: HttpClient) {
     courierAccounts: (tenantId: string) => http.request<{ providers: CourierAccount[] }>(`/v1/tenants/${tenantId}/shipping-providers`, { tenantId }),
     saveBlueDart: (tenantId: string, input: BlueDartInput) =>
       http.request<CourierAccount>(`/v1/tenants/${tenantId}/shipping-providers/bluedart`, { method: 'PUT', body: input, tenantId }),
+    /** Signs in to Shiprocket first: 422 courier_rejected when it refuses. Blank password keeps the stored one. */
+    saveShiprocket: (tenantId: string, input: { email?: string; password?: string; pickup?: string; enabled?: boolean }) =>
+      http.request<{ account: CourierAccount; pickups: PickupLocation[] }>(`/v1/tenants/${tenantId}/shipping-providers/shiprocket`, { method: 'PUT', body: input, tenantId }),
+    deleteShiprocket: (tenantId: string) => http.request<void>(`/v1/tenants/${tenantId}/shipping-providers/shiprocket`, { method: 'DELETE', tenantId }),
     deleteBlueDart: (tenantId: string) => http.request<void>(`/v1/tenants/${tenantId}/shipping-providers/bluedart`, { method: 'DELETE', tenantId })
   }
 }
