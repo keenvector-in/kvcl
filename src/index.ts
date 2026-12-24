@@ -129,7 +129,7 @@ export type { MediaAsset, MediaOwnerType, MediaSize } from './api/media';
 export { customerApi } from './api/customer';
 export type { CustomerProfile, Consent, DayMonth, Occasions, Customer, CustomerDetail, CustomerSort, Address, AddressInput, Segment, SegmentFilter } from './api/customer';
 export { orderApi, logisticsApi, NEXT_ORDER_STATUSES, NEXT_SHIPMENT_STATUSES } from './api/order';
-export type { Order, OrderLine, OrderOffer, OrderStatus, CheckoutInput, OrderStatusChange, OrderPayment, Shipment, ShipmentStatus, TrackingEvent, CourierAccount, BlueDartInput, GstReport, GstReportRow, GstStateTotal, GstHsnTotal, GstSplit } from './api/order';
+export type { Order, OrderLine, OrderOffer, OrderStatus, CheckoutInput, OrderStatusChange, OrderPayment, Invoice, Profit, ProfitReport, Shipment, ShipmentStatus, TrackingEvent, CourierAccount, BlueDartInput, GstReport, GstReportRow, GstStateTotal, GstHsnTotal, GstSplit } from './api/order';
 export { platformApi, leadsApi, PLATFORM_FLAGS } from './api/platform';
 export type { AuditEntry, Lead, LeadInput } from './api/platform';
 export { paymentApi } from './api/payment';
@@ -235,6 +235,7 @@ export { ProductCard } from './components/ProductCard/index';
 export type { ProductCardProps } from './components/ProductCard/index';
 export { useOverlay } from './hooks/useOverlay';
 export { formatMinor } from './lib/money';
+export { openDocument, hasInvoice } from './print/documents';
 export * from './lib/validate';
 
 export { componentVersions } from './versions';

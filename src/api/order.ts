@@ -81,6 +81,12 @@ export interface OrderLine {
   discount_minor: number
   tax_minor: number
   line_total_minor: number
+  /** GST saved at checkout; '' and 0 on orders from before 24 Dec 2026. */
+  hsn?: string
+  tax_rate_bps?: number
+  cgst_minor?: number
+  sgst_minor?: number
+  igst_minor?: number
   offers: OrderOffer[]
   /** Copied from the product when the order is delivered; before that, the defaults (returnable, 7 days). */
   returnable: boolean
@@ -105,6 +111,11 @@ export interface Order {
   offer_discount_minor: number
   coupon_discount_minor: number
   tax_minor: number
+  cgst_minor?: number
+  sgst_minor?: number
+  igst_minor?: number
+  /** GST state code of the delivery address, '' when unknown */
+  place_of_supply?: string
   shipping_minor: number
   total_minor: number
   coupon_code?: string
@@ -141,6 +152,8 @@ export function orderApi(http: HttpClient) {
     checkout: (tenantId: string, input: CheckoutInput) => http.request<Order>('/v1/orders/checkout', { method: 'POST', body: input, tenantId }),
     myOrders: (tenantId: string) => http.request<{ orders: Order[] }>('/v1/orders', { tenantId }),
     myOrder: (tenantId: string, id: string) => http.request<Order>(`/v1/orders/${id}`, { tenantId }),
+    /** The shopper's invoice, from the moment the store packs the order; 409 invoice_not_ready before that. */
+    myInvoice: (tenantId: string, id: string) => http.request<Invoice>(`/v1/orders/${id}/invoice`, { tenantId }),
     /** Shopper gives up on an unpaid online order: holds and coupon uses go back, order ends PAYMENT_FAILED. */
     cancelUnpaid: (tenantId: string, id: string) => http.request<Order>(`/v1/orders/${id}/cancel-unpaid`, { method: 'POST', tenantId }),
     /** DELIVERED orders only, within 7 days. 409 return_window_closed, 400 return_reason_required. */
@@ -154,6 +167,13 @@ export function orderApi(http: HttpClient) {
         tenantId
       }),
     storeOrder: (tenantId: string, id: string) => http.request<Order>(`/v1/store/orders/${id}`, { tenantId }),
+    /** orders:view. Same as myInvoice, with the shipment for the parcel label. */
+    storeInvoice: (tenantId: string, id: string) => http.request<Invoice>(`/v1/store/orders/${id}/invoice`, { tenantId }),
+    /** analytics:view. Sales, what they cost and the profit for a month (YYYY-MM, India time). */
+    profitReport: (tenantId: string, month: string) =>
+      http.request<ProfitReport>(`/v1/store/orders/profit-report?month=${encodeURIComponent(month)}`, { tenantId }),
+    /** analytics:view. One order's profit; all 0 for an order that never became a sale. */
+    orderProfit: (tenantId: string, id: string) => http.request<Profit>(`/v1/store/orders/${id}/profit`, { tenantId }),
     /** orders:view. `month` is YYYY-MM (India time). Sales for the store's accountant; 400 invalid_month. */
     gstReport: (tenantId: string, month: string) =>
       http.request<GstReport>(`/v1/store/orders/gst-report?month=${encodeURIComponent(month)}`, { tenantId }),
@@ -161,6 +181,38 @@ export function orderApi(http: HttpClient) {
     updateStatus: (tenantId: string, id: string, status: OrderStatus, note?: string) =>
       http.request<Order>(`/v1/store/orders/${id}/status`, { method: 'PATCH', body: { status, note }, tenantId })
   }
+}
+
+/** One order's invoice. `titles` are the product names on the day of issue, by SKU. */
+export interface Invoice {
+  number: string
+  issued_at: string
+  seller: {
+    name: string
+    legal_name: string
+    gst_status: 'unregistered' | 'registered' | 'composition'
+    gstin: string
+    state_code: string
+    address: string
+    phone: string
+    email: string
+  }
+  titles: Record<string, string>
+  order: Order
+}
+
+/** Sales after discounts, before GST, less product cost. Lines with no cost are only in no_cost_sales_minor; returned goods are nowhere. */
+export interface Profit {
+  sales_minor: number
+  cost_minor: number
+  profit_minor: number
+  no_cost_sales_minor: number
+}
+export interface ProfitReport {
+  month: string
+  orders: (Profit & { order_id: string; date: string; status: OrderStatus })[]
+  by_product: (Profit & { ref_id: string; qty: number })[]
+  total: Profit
 }
 
 /** CGST + SGST inside the store's state, IGST to another. All 0 on orders placed before the split was saved. */
