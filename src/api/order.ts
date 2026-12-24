@@ -117,6 +117,12 @@ export interface Order {
   /** GST state code of the delivery address, '' when unknown */
   place_of_supply?: string
   shipping_minor: number
+  /** cash-on-delivery fee, already inside shipping_minor and total_minor */
+  cod_fee_minor?: number
+  /** the shopper's answer to "confirm your COD order"; absent = never asked */
+  cod_confirm?: 'waiting' | 'confirmed' | 'cancelled'
+  /** the courier brought this parcel back undelivered (RTO) */
+  courier_returned?: boolean
   total_minor: number
   coupon_code?: string
   shipping_address: { name: string; phone: string; line1: string; line2: string; city: string; state: string; pincode: string }
@@ -132,6 +138,35 @@ export interface Order {
   shipment?: Shipment
   created_at: string
   updated_at: string
+}
+
+/** When a store takes cash on delivery. All zero / empty = always, free, without asking. */
+export interface CodRules {
+  /** 0 = any amount */
+  max_minor: number
+  fee_minor: number
+  blocked_pincodes: string[]
+  /** refused parcels after which a shopper must pay online; 0 = never */
+  max_refused: number
+  /** ask the shopper to confirm each COD order by WhatsApp and e-mail */
+  confirm: boolean
+}
+
+/** Can this cart be paid in cash, and how much with the fee. `reason` is worded for the shopper. */
+export interface CodOffer {
+  allowed: boolean
+  reason?: string
+  fee_minor: number
+  total_minor: number
+}
+
+/** What the confirm link shows; closed = the store already moved the order on. */
+export interface CodConfirmation {
+  number: string
+  state: 'waiting' | 'confirmed' | 'cancelled' | 'closed'
+  items: number
+  total_minor: number
+  currency: string
 }
 
 export interface CheckoutInput {
@@ -150,6 +185,17 @@ export function orderApi(http: HttpClient) {
   return {
     // Turns the caller's active cart into an order (cash on delivery).
     checkout: (tenantId: string, input: CheckoutInput) => http.request<Order>('/v1/orders/checkout', { method: 'POST', body: input, tenantId }),
+    /** Ask before offering cash on delivery; checkout decides again (422 cod_not_available). */
+    codOffer: (tenantId: string, addressId: string, totalMinor: number) =>
+      http.request<CodOffer>(`/v1/orders/cod-offer?address_id=${encodeURIComponent(addressId)}&total_minor=${totalMinor}`, { tenantId }),
+    /** The confirm link's page: no login, the token is the permission. 404 for a wrong link. */
+    codConfirmation: (tenantId: string, token: string) => http.request<CodConfirmation>(`/v1/orders/${encodeURIComponent(token)}/cod-confirm`, { tenantId }),
+    /** false cancels the order. 409 order_closed once the store has moved it on. */
+    answerCod: (tenantId: string, token: string, confirm: boolean) =>
+      http.request<CodConfirmation>(`/v1/orders/${encodeURIComponent(token)}/cod-confirm`, { method: 'POST', body: { confirm }, tenantId }),
+    /** orders:view / orders:update */
+    codRules: (tenantId: string) => http.request<CodRules>('/v1/store/orders/cod-rules', { tenantId }),
+    saveCodRules: (tenantId: string, rules: CodRules) => http.request<CodRules>('/v1/store/orders/cod-rules', { method: 'PUT', body: rules, tenantId }),
     myOrders: (tenantId: string) => http.request<{ orders: Order[] }>('/v1/orders', { tenantId }),
     myOrder: (tenantId: string, id: string) => http.request<Order>(`/v1/orders/${id}`, { tenantId }),
     /** The shopper's invoice, from the moment the store packs the order; 409 invoice_not_ready before that. */
@@ -324,6 +370,8 @@ export interface CourierOption {
   /** everything the courier charges the store, the cash-on-delivery fee included */
   rate_minor: number
   cod_fee_minor: number
+  /** charged as well if the parcel comes back; 0 = the courier did not say */
+  rto_minor: number
   etd: string
   days: number
   rating: number
@@ -358,6 +406,9 @@ export function logisticsApi(http: HttpClient) {
     /** Books the chosen courier: this charges the store's Shiprocket wallet. `warning` = booked, but something is left to do. */
     book: (tenantId: string, input: { order_id: string; courier_id: number; weight_grams: number }) =>
       http.request<Shipment & { warning?: string }>('/v1/store/shipments', { method: 'POST', body: input, tenantId }),
+    /** Answers a failed delivery (Shiprocket shipments): another attempt on a day, or bring the parcel back. */
+    redeliver: (tenantId: string, id: string, answer: { date: string; phone?: string } | { return: true }) =>
+      http.request<void>(`/v1/store/shipments/${id}/redeliver`, { method: 'POST', body: answer, tenantId }),
     /**
      * Voids the waybill with the courier and cancels the shipment; the order goes back to PACKED so it
      * can be booked again. Only before pickup: 409 invalid_transition afterwards, 422 courier_rejected
