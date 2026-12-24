@@ -64,7 +64,7 @@ export function invoiceHtml(inv: Invoice): string {
     )
     .join('')}</tbody></table></div>
   <table class="totals">${row(taxed ? 'Taxable value' : 'Items', money(taxable))}${taxHeads.map((h, i) => row(h, money(orderTax[i]))).join('')}${row(
-    'Delivery',
+    o.cod_fee_minor ? `Delivery (${money(o.cod_fee_minor)} cash on delivery fee included)` : 'Delivery',
     o.shipping_minor ? money(o.shipping_minor) : 'Free'
   )}${row('Total', money(o.total_minor), 'grand')}${o.refund_minor ? row('Refunded', money(o.refund_minor)) : ''}</table>
   <footer>${s.gst_status === 'composition' ? '<p>Composition taxable person, not eligible to collect tax on supplies.</p>' : ''}<div class="sign">For ${esc(
