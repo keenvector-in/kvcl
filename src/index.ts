@@ -102,7 +102,7 @@ export type { LogoMarkProps, LogoMarkVariant, WordmarkProps } from './components
 export { Loader } from './components/Loader/index';
 export type { LoaderProps } from './components/Loader/index';
 
-export { createHttpClient, setTokens, clearTokens, isLoggedIn, onSessionLost } from './api/httpClient';
+export { createHttpClient, setTokens, clearTokens, isLoggedIn, onSessionLost, shareLoginAcrossTabs } from './api/httpClient';
 export type { HttpClient, RequestOptions } from './api/httpClient';
 export { identityApi, deviceInfo } from './api/identity';
 export type { TokenPair, OtpRequestResponse, ForgotPasswordResponse, Session, Me } from './api/identity';
