@@ -163,8 +163,14 @@ export function orderApi(http: HttpClient) {
   }
 }
 
+/** CGST + SGST inside the store's state, IGST to another. All 0 on orders placed before the split was saved. */
+export interface GstSplit {
+  cgst_minor: number
+  sgst_minor: number
+  igst_minor: number
+}
 /** One sale in a GST report month: taxable = lines after discounts (pricing adds no tax to delivery). */
-export interface GstReportRow {
+export interface GstReportRow extends GstSplit {
   order_id: string
   date: string
   customer: string
@@ -181,7 +187,7 @@ export interface GstReportRow {
   returned_tax_minor: number
   refund_minor: number
 }
-export interface GstStateTotal {
+export interface GstStateTotal extends GstSplit {
   state: string
   orders: number
   taxable_minor: number
@@ -190,11 +196,22 @@ export interface GstStateTotal {
   returned_taxable_minor: number
   returned_tax_minor: number
 }
-/** Orders save one tax total per line: no HSN, rate or CGST/SGST/IGST split, so this is not a GSTR-1 file. */
+/** Lines sold under one HSN code at one rate; `hsn` is '' when no code was saved at checkout. */
+export interface GstHsnTotal extends GstSplit {
+  hsn: string
+  tax_rate_bps: number
+  qty: number
+  taxable_minor: number
+  tax_minor: number
+  returned_taxable_minor: number
+  returned_tax_minor: number
+}
+/** Totals for the store's accountant; not a GSTR-1 file. */
 export interface GstReport {
   month: string
   rows: GstReportRow[]
   by_state: GstStateTotal[]
+  by_hsn: GstHsnTotal[]
   total: GstStateTotal
 }
 
