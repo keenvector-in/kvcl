@@ -14,7 +14,7 @@ export interface StoreContent {
   /** Who the shop is — footer and order page. Empty fields are not rendered at all. */
   about?: string
   support?: { phone?: string; email?: string; address?: string; hours?: string }
-  policies?: { returns?: string; shipping?: string; privacy?: string }
+  policies?: { returns?: string; shipping?: string; privacy?: string; terms?: string }
   /** Full https links to the shop's own profiles; the one place off-site links are allowed. */
   social?: { instagram?: string; facebook?: string; whatsapp?: string; youtube?: string }
   /** Optional About us / Contact us pages (store-about-contact-gap-analysis.md). */
