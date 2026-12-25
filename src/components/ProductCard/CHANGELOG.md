@@ -1,5 +1,10 @@
 # ProductCard changelog
 
+## 1.4.1 — 2026-12-25
+
+- The whole card opens the product. Before, only the title was a link, so tapping the photo did nothing.
+  `action` keeps its own clicks.
+
 ## 1.4.0 — 2026-12-19
 
 - `look="open"`: no box, a tall 4:5 photo with rounded corners from `--kv-card-radius`, the text set

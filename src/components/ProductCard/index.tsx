@@ -65,6 +65,10 @@ const LOOKS = {
   },
 };
 
+// The title's link covers the whole card, so the photo and price open the product too while screen
+// readers still hear one link. `action` sits above it (z-10) and keeps its own clicks.
+const STRETCH = "after:absolute after:inset-0 after:content-['']";
+
 /** Product tile for grids and rails. The title is the accessible name of the link/button. */
 export function ProductCard({
   id,
@@ -91,7 +95,7 @@ export function ProductCard({
   const Tag = as as ElementType | undefined;
   return (
     <article
-      className={`group/card relative flex flex-col text-fg ${L.card} ${className}`}
+      className={`group/card relative isolate flex flex-col text-fg ${L.card} ${className}`}
     >
       <div className={`relative overflow-hidden ${L.media}`}>
         <img
@@ -110,7 +114,7 @@ export function ProductCard({
           </div>
         ) : null}
         {action && !overlay ? (
-          <div className="absolute inset-x-2.5 bottom-2.5 translate-y-2 opacity-0 transition duration-200 group-hover/card:translate-y-0 group-hover/card:opacity-100 group-focus-within/card:translate-y-0 group-focus-within/card:opacity-100 group-focus-within/card:duration-0 motion-reduce:transition-none [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+          <div className="absolute inset-x-2.5 bottom-2.5 z-10 translate-y-2 opacity-0 transition duration-200 group-hover/card:translate-y-0 group-hover/card:opacity-100 group-focus-within/card:translate-y-0 group-focus-within/card:opacity-100 group-focus-within/card:duration-0 motion-reduce:transition-none [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
             {action}
           </div>
         ) : null}
@@ -120,15 +124,15 @@ export function ProductCard({
           <span className={L.eyebrow}>{eyebrow}</span>
         ) : null}
         {Tag ? (
-          <Tag {...linkProps} className="hover:underline">
+          <Tag {...linkProps} className={`${STRETCH} hover:underline`}>
             {name}
           </Tag>
         ) : href ? (
-          <a href={href} onClick={onClick} className="hover:underline">
+          <a href={href} onClick={onClick} className={`${STRETCH} hover:underline`}>
             {name}
           </a>
         ) : onClick ? (
-          <button type="button" onClick={onClick} className="text-left hover:underline">
+          <button type="button" onClick={onClick} className={`${STRETCH} text-left hover:underline`}>
             {name}
           </button>
         ) : (
