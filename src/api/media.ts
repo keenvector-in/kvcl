@@ -30,8 +30,17 @@ export interface MediaAsset {
   option_value?: string
 }
 
-/** `srcset` across the three sizes, so a phone doesn't download the 1600px copy. */
-export const mediaSrcSet = (a: MediaAsset) => `${a.urls.thumb} 200w, ${a.urls.card} 600w, ${a.urls.full} 1600w`
+/**
+ * `srcset` across the three sizes, so a phone doesn't download the 1600px copy. Renditions are sized on
+ * the longest edge, so a portrait photo's are narrower than their name: claiming 600w for a 340px-wide
+ * file made browsers pick it and stretch it.
+ */
+export const mediaSrcSet = (a: MediaAsset) => {
+  const long = Math.max(a.width, a.height)
+  const w = (edge: number) => (long > 0 ? Math.max(1, Math.round((a.width * Math.min(edge, long)) / long)) : edge)
+  // thumb and card of a tiny original can come out equally wide; a repeated width is simply ignored
+  return `${a.urls.thumb} ${w(200)}w, ${a.urls.card} ${w(600)}w, ${a.urls.full} ${w(1600)}w`
+}
 
 /** The main image of a thing: the first by sort order, or nothing if it has none. */
 export const mainImage = (assets?: MediaAsset[]) => (assets && assets.length ? assets[0] : undefined)
