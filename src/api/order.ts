@@ -379,6 +379,22 @@ export interface CourierOption {
   recommended: boolean
 }
 
+/** One of the store's warehouses an order can leave from. */
+export interface WarehouseQuote {
+  id: string
+  name: string
+  /** the order's items are set aside here */
+  holds: boolean
+  /** items it has too few of; empty = it can send the whole order */
+  missing: { title: string; need: number; available: number }[]
+  /** its pickup address in Shiprocket; '' = none has its name or PIN code */
+  pickup: string
+  /** why this warehouse has no prices */
+  error?: string
+  /** cheapest first */
+  options: CourierOption[]
+}
+
 export interface ShippingQuote {
   /** 0 = no weight known: ask for it, options is then empty */
   weight_grams: number
@@ -389,6 +405,8 @@ export interface ShippingQuote {
   from: string
   /** cheapest first */
   options: CourierOption[]
+  /** prices and stock per warehouse; absent when the store has no warehouse */
+  warehouses?: WarehouseQuote[]
 }
 
 // Shipments (logistics service, shipping:* permissions). Creating one moves the order to SHIPPED;
@@ -403,8 +421,8 @@ export function logisticsApi(http: HttpClient) {
     /** Live courier prices for an order from the store's Shiprocket account. Books nothing. 404 when not connected. */
     quote: (tenantId: string, orderId: string, weightGrams?: number) =>
       http.request<ShippingQuote>(`/v1/store/shipments/quote?order_id=${orderId}${weightGrams ? `&weight_grams=${weightGrams}` : ''}`, { tenantId }),
-    /** Books the chosen courier: this charges the store's Shiprocket wallet. `warning` = booked, but something is left to do. */
-    book: (tenantId: string, input: { order_id: string; courier_id: number; weight_grams: number }) =>
+    /** Books the chosen courier: this charges the store's Shiprocket wallet. warehouse_id also sets the order's stock aside there. `warning` = booked, but something is left to do. */
+    book: (tenantId: string, input: { order_id: string; courier_id: number; weight_grams: number; warehouse_id?: string }) =>
       http.request<Shipment & { warning?: string }>('/v1/store/shipments', { method: 'POST', body: input, tenantId }),
     /** Answers a failed delivery (Shiprocket shipments): another attempt on a day, or bring the parcel back. */
     redeliver: (tenantId: string, id: string, answer: { date: string; phone?: string } | { return: true }) =>
