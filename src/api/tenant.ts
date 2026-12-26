@@ -76,8 +76,51 @@ export const GST_STATES: { code: string; name: string }[] = [
   ['19', 'West Bengal'], ['97', 'Other territory']
 ].map(([code, name]) => ({ code, name }))
 
+/** One version of a store's own Android app. */
+export interface MobileBuild {
+  id: string
+  version_name: string
+  version_code: number
+  status: 'queued' | 'building' | 'ready' | 'failed'
+  /** why it failed, in words for the store */
+  reason: string
+  requested_at: string
+  finished_at: string | null
+}
+
+/** A store's own Android app. Not `saved` yet: name, id and colour are suggestions. */
+export interface MobileApp {
+  saved: boolean
+  app_name: string
+  package_id: string
+  splash_color: string
+  has_icon: boolean
+  /** the app ID is permanent from the first build that is running or finished */
+  package_locked: boolean
+  /** newest first, at most 20 */
+  builds: MobileBuild[]
+}
+
 export function tenantApi(http: HttpClient) {
   return {
+    /** 503 mobile_app_unavailable where app building isn't switched on. */
+    getMobileApp: (tenantId: string) => http.request<MobileApp>(`/v1/tenants/${tenantId}/mobile-app`),
+    /** 400 invalid_mobile_app with the reason, 409 package_taken or package_locked. */
+    saveMobileApp: (tenantId: string, a: Pick<MobileApp, 'app_name' | 'package_id' | 'splash_color'>) =>
+      http.request<MobileApp>(`/v1/tenants/${tenantId}/mobile-app`, { method: 'PUT', body: a }),
+    /** The icon as a data URL, '' when there is none. */
+    getMobileAppIcon: (tenantId: string) => http.request<{ data_url: string }>(`/v1/tenants/${tenantId}/mobile-app/icon`),
+    /** A PNG of 1024 x 1024 pixels, at most 2 MB. */
+    setMobileAppIcon: (tenantId: string, png: Blob) => {
+      const body = new FormData()
+      body.set('file', png, 'icon.png')
+      return http.request<void>(`/v1/tenants/${tenantId}/mobile-app/icon`, { method: 'PUT', body })
+    },
+    /** Builds the next version. 409 build_running or app_not_ready, 429 daily_limit or builds_paused. */
+    buildMobileApp: (tenantId: string) => http.request<MobileBuild>(`/v1/tenants/${tenantId}/mobile-app/builds`, { method: 'POST' }),
+    /** A link that works for 15 minutes: ask again for every download. */
+    mobileAppDownload: (tenantId: string, buildId: string, file: 'apk' | 'aab') =>
+      http.request<{ url: string }>(`/v1/tenants/${tenantId}/mobile-app/builds/${buildId}/download?file=${file}`),
     getGst: (tenantId: string) => http.request<StoreGst>(`/v1/tenants/${tenantId}/gst`),
     /** 400 invalid_gst with the reason (bad GSTIN check digit, unknown state). */
     setGst: (tenantId: string, g: Pick<StoreGst, 'status' | 'gstin' | 'legal_name' | 'state_code' | 'turnover_above_5cr'>) =>
