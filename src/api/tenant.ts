@@ -86,6 +86,15 @@ export interface MobileBuild {
   reason: string
   requested_at: string
   finished_at: string | null
+  /** the app software it was made from; 0 = before releases were counted */
+  release: number
+}
+
+/** The store's app misses a newer release of the app software. */
+export interface MobileAppUpdate {
+  level: 'normal' | 'important' | 'required'
+  /** what changed, in words for the store; may be empty */
+  note: string
 }
 
 /** A store's own Android app. Not `saved` yet: name, id and colour are suggestions. */
@@ -101,6 +110,10 @@ export interface MobileApp {
   play_cert: string
   /** newest first, at most 20 */
   builds: MobileBuild[]
+  /** the version the store marked as live on Google Play; 0 = none */
+  live_version_code: number
+  /** null = the newest finished version is up to date, or there is none */
+  update: MobileAppUpdate | null
 }
 
 export function tenantApi(http: HttpClient) {
@@ -113,6 +126,9 @@ export function tenantApi(http: HttpClient) {
     /** The SHA-256 fingerprint from Play Console, so links open the app from Google Play; '' forgets it. 400 invalid_mobile_app. */
     saveMobilePlayCert: (tenantId: string, fingerprint: string) =>
       http.request<MobileApp>(`/v1/tenants/${tenantId}/mobile-app/play-cert`, { method: 'PUT', body: { fingerprint } }),
+    /** Marks a finished version as published on Google Play; installed older ones then ask to update. 404 build_not_found, 409 older_version. */
+    setMobileLiveVersion: (tenantId: string, versionCode: number) =>
+      http.request<MobileApp>(`/v1/tenants/${tenantId}/mobile-app/live`, { method: 'PUT', body: { version_code: versionCode } }),
     /** The icon as a data URL, '' when there is none. */
     getMobileAppIcon: (tenantId: string) => http.request<{ data_url: string }>(`/v1/tenants/${tenantId}/mobile-app/icon`),
     /** A PNG of 1024 x 1024 pixels, at most 2 MB. */
