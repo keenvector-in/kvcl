@@ -45,6 +45,17 @@ export const mediaSrcSet = (a: MediaAsset) => {
 /** The main image of a thing: the first by sort order, or nothing if it has none. */
 export const mainImage = (assets?: MediaAsset[]) => (assets && assets.length ? assets[0] : undefined)
 
+/** Edit with AI: whether a store has connected its Google Gemini key, and how many edits it used this month. */
+export interface PhotoAIStatus {
+  /** False when the platform has not switched the feature on: show nothing. */
+  available: boolean
+  connected: boolean
+  /** The key's last four characters; the key itself is never sent back. */
+  last4: string
+  used: number
+  max: number
+}
+
 export function mediaApi(http: HttpClient) {
   return {
     /**
@@ -84,6 +95,22 @@ export function mediaApi(http: HttpClient) {
       }),
     setAlt: (tenantId: string, id: string, alt: string) =>
       http.request<MediaAsset>(`/v1/media/${id}/alt`, { method: 'PUT', body: { alt }, tenantId }),
-    remove: (tenantId: string, id: string) => http.request<void>(`/v1/media/${id}`, { method: 'DELETE', tenantId })
+    remove: (tenantId: string, id: string) => http.request<void>(`/v1/media/${id}`, { method: 'DELETE', tenantId }),
+    aiStatus: (tenantId: string) => http.request<PhotoAIStatus>('/v1/media/ai', { tenantId }),
+    /** Needs `settings:update`. The key is checked with Google first: 422 `bad_ai_key`. */
+    saveAIKey: (tenantId: string, key: string) => http.request<PhotoAIStatus>('/v1/media/ai/key', { method: 'PUT', body: { key }, tenantId }),
+    deleteAIKey: (tenantId: string) => http.request<void>('/v1/media/ai/key', { method: 'DELETE', tenantId }),
+    /**
+     * Changes a product photo as `prompt` says and returns a preview (base64 JPEG) that is not stored: send it
+     * through `upload` to keep it. Takes up to 75 seconds. 422 `edit_refused`, 409 `no_ai_key` / `ai_billing`,
+     * 429 `edit_limit`, 502 `edit_failed`.
+     */
+    editPhoto: (tenantId: string, photo: File | string, prompt: string) => {
+      const body = new FormData()
+      if (typeof photo === 'string') body.set('asset_id', photo)
+      else body.set('file', photo)
+      body.set('prompt', prompt)
+      return http.request<{ image: string }>('/v1/media/ai/edit', { method: 'POST', body, tenantId })
+    }
   }
 }

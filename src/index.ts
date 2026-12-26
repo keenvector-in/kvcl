@@ -125,7 +125,7 @@ export { analyticsApi } from './api/analytics';
 export type { Grain, ReportRange, SalesBucket, SalesTotals, SalesReport, ProductSales, CustomerSales, CustomersReport } from './api/analytics';
 export type { NotifyTemplate, NotifyDelivery, NotifyChannel, NotifyEvent, DeliveryStatus, Campaign, CampaignStatus, NotifySettings, OrderMessagesVia } from './api/notification';
 export { mediaApi, mediaSrcSet, mainImage } from './api/media';
-export type { MediaAsset, MediaOwnerType, MediaSize } from './api/media';
+export type { MediaAsset, MediaOwnerType, MediaSize, PhotoAIStatus } from './api/media';
 export { customerApi } from './api/customer';
 export type { CustomerProfile, Consent, DayMonth, Occasions, Customer, CustomerDetail, CustomerSort, Address, AddressInput, Segment, SegmentFilter } from './api/customer';
 export { orderApi, logisticsApi, NEXT_ORDER_STATUSES, NEXT_SHIPMENT_STATUSES } from './api/order';
