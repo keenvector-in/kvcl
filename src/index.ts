@@ -142,6 +142,8 @@ export type { StoreTheme, StoreFont } from './tokens/storeTheme';
 /* ---- merged-in KeenPlaza components ---------------------------------- */
 export { TextField, TextArea } from './components/TextField/index';
 export type { TextFieldProps, TextAreaProps } from './components/TextField/index';
+export { ColorField } from './components/ColorField/index';
+export type { ColorFieldProps } from './components/ColorField/index';
 export { Select } from './components/Select/index';
 export type { SelectProps, SelectOption } from './components/Select/index';
 export { Checkbox } from './components/Checkbox/index';
