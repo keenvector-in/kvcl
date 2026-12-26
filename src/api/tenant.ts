@@ -97,6 +97,8 @@ export interface MobileApp {
   has_icon: boolean
   /** the app ID is permanent from the first build that is running or finished */
   package_locked: boolean
+  /** SHA-256 (64 hex digits) of the key Google Play signs the app with; '' until the store enters it */
+  play_cert: string
   /** newest first, at most 20 */
   builds: MobileBuild[]
 }
@@ -108,6 +110,9 @@ export function tenantApi(http: HttpClient) {
     /** 400 invalid_mobile_app with the reason, 409 package_taken or package_locked. */
     saveMobileApp: (tenantId: string, a: Pick<MobileApp, 'app_name' | 'package_id' | 'splash_color'>) =>
       http.request<MobileApp>(`/v1/tenants/${tenantId}/mobile-app`, { method: 'PUT', body: a }),
+    /** The SHA-256 fingerprint from Play Console, so links open the app from Google Play; '' forgets it. 400 invalid_mobile_app. */
+    saveMobilePlayCert: (tenantId: string, fingerprint: string) =>
+      http.request<MobileApp>(`/v1/tenants/${tenantId}/mobile-app/play-cert`, { method: 'PUT', body: { fingerprint } }),
     /** The icon as a data URL, '' when there is none. */
     getMobileAppIcon: (tenantId: string) => http.request<{ data_url: string }>(`/v1/tenants/${tenantId}/mobile-app/icon`),
     /** A PNG of 1024 x 1024 pixels, at most 2 MB. */
