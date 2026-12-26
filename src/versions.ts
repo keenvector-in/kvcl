@@ -43,6 +43,7 @@ import { version as AppShell } from './components/AppShell/version';
 import { version as Badge } from './components/Badge/version';
 import { version as Button } from './components/Button/version';
 import { version as Card } from './components/Card/version';
+import { version as ColorField } from './components/ColorField/version';
 import { version as ColorModeToggle } from './components/ColorModeToggle/version';
 import { version as Container } from './components/Container/version';
 import { version as DataTable } from './components/DataTable/version';
@@ -104,6 +105,7 @@ export const componentVersions = {
   Badge,
   Button,
   Card,
+  ColorField,
   ColorModeToggle,
   Container,
   DataTable,
