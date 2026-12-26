@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Invoice } from '../api/order';
 import { code128Svg, code128Widths } from './code128';
-import { hasInvoice, invoiceHtml, labelHtml } from './documents';
+import { hasInvoice, invoiceHtml, invoicePage, labelHtml } from './documents';
 
 const line = (over = {}) => ({
   id: 1, kind: 'product', ref_id: 'sku-1', qty: 1, unit_price_minor: 79900, subtotal_minor: 79900, discount_minor: 0, tax_minor: 14382,
@@ -76,5 +76,17 @@ describe('label', () => {
     expect(h).toContain('PREPAID');
     expect(h).not.toContain('COLLECT');
     expect(h.match(/<svg/g)).toHaveLength(1);
+  });
+});
+
+describe('invoicePage', () => {
+  it('is a whole page with its styles, the title escaped, and no button', () => {
+    const inv = invoice();
+    inv.number = '<b>7';
+    const html = invoicePage(inv);
+    expect(html).toMatch(/^<!doctype html>.*@page\{size:A4/s);
+    expect(html).toContain('<title>Invoice &#60;b&#62;7</title>');
+    expect(html).toContain('Braided Leather Belt');
+    expect(html).not.toContain('<button');
   });
 });

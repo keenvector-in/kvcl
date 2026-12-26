@@ -108,6 +108,14 @@ const LABEL_CSS = `@page{size:4in 6in;margin:0}.label{width:4in;min-height:6in;p
 h3{font-size:10px;font-weight:600}.name{font-size:15px;font-weight:700}.pin{font-size:20px;font-weight:800;letter-spacing:1px}.pay{display:flex;justify-content:space-between;align-items:center;font-size:15px}.pay.cod{background:#111;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .code{text-align:center}.code svg{display:block;width:100%;height:.62in;margin:3px 0}.code.small svg{width:70%;margin:3px auto;height:.36in}`;
 
+const pageHtml = (kind: 'invoice' | 'label', title: string, body: string) =>
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${BASE}${
+    kind === 'label' ? LABEL_CSS : INVOICE_CSS
+  }</style></head><body>${body}</body></html>`;
+
+/** The invoice as a whole page without buttons, for a print screen that isn't the browser's (the store app). */
+export const invoicePage = (inv: Invoice) => pageHtml('invoice', `Invoice ${inv.number}`, invoiceHtml(inv));
+
 /**
  * Opens the document in a new tab with a Print button. Call it straight from the click: the tab must
  * open before the invoice is fetched, or the browser blocks it as a pop-up. Rejects when it can't.
@@ -117,11 +125,7 @@ export async function openDocument(kind: 'invoice' | 'label', load: () => Promis
   if (!w) throw new Error('Your browser blocked the new tab. Allow pop-ups for this site and try again.');
   const page = (title: string, body: string) => {
     w.document.open();
-    w.document.write(
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${BASE}${
-        kind === 'label' ? LABEL_CSS : INVOICE_CSS
-      }</style></head><body>${body}</body></html>`
-    );
+    w.document.write(pageHtml(kind, title, body));
     w.document.close();
   };
   page('Loading…', '<p class="msg" role="status">Loading…</p>');
