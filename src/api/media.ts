@@ -53,7 +53,6 @@ export interface PhotoAIStatus {
   /** The key's last four characters; the key itself is never sent back. */
   last4: string
   used: number
-  max: number
 }
 
 export function mediaApi(http: HttpClient) {
@@ -103,7 +102,7 @@ export function mediaApi(http: HttpClient) {
     /**
      * Changes a product photo as `prompt` says and returns a preview (base64 JPEG) that is not stored: send it
      * through `upload` to keep it. Takes up to 75 seconds. 422 `edit_refused`, 409 `no_ai_key` / `ai_billing`,
-     * 429 `edit_limit`, 502 `edit_failed`.
+     * 429 `edit_limit` (10 a minute), 502 `edit_failed`.
      */
     editPhoto: (tenantId: string, photo: File | string, prompt: string) => {
       const body = new FormData()
