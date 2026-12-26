@@ -133,6 +133,8 @@ export interface Storefront {
   content?: StoreContent // absent = generated from the catalog
   /** KeenVector site whose chatbot to load; absent = no chatbot (not linked, or switched off). */
   chat_slug?: string
+  /** The store's Android app on Google Play, as version codes; absent = none marked live. Below `minimum` must update; 0 = any will do. */
+  app?: { package_id: string; latest: number; minimum: number }
 }
 
 // A hostname serving the store: the platform subdomain from onboarding, or a custom domain the
