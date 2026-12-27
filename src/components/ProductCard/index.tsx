@@ -1,4 +1,4 @@
-import type { ElementType, ReactNode } from 'react';
+import { useRef, useState, type ElementType, type ReactNode } from 'react';
 import { placeholderImage } from '../../tokens/brand';
 
 export interface ProductCardProps {
@@ -15,6 +15,11 @@ export interface ProductCardProps {
   imageAlt?: string;
   /** Renditions for `srcset`, so a phone doesn't download the full-size copy. */
   imageSrcSet?: string;
+  /**
+   * All photos, `image` first. With two or more, a touch screen can swipe through them on the card.
+   * Leave out inside a rail that scrolls sideways itself. Nothing changes for a mouse.
+   */
+  images?: string[];
   /** Emoji for the placeholder art. */
   emoji?: string;
   /** Small line above the title, usually the brand. */
@@ -76,6 +81,7 @@ export function ProductCard({
   image,
   imageAlt,
   imageSrcSet,
+  images = [],
   emoji,
   eyebrow,
   badge,
@@ -91,10 +97,13 @@ export function ProductCard({
   look = 'boxed',
 }: ProductCardProps) {
   const L = LOOKS[look];
+  const card = useRef<HTMLElement>(null);
+  const [at, setAt] = useState(0);
   const name = <span className={`line-clamp-2 min-h-[2.6em] text-fg ${L.name}`}>{title}</span>;
   const Tag = as as ElementType | undefined;
   return (
     <article
+      ref={card}
       className={`group/card relative isolate flex flex-col text-fg ${L.card} ${className}`}
     >
       <div className={`relative overflow-hidden ${L.media}`}>
@@ -106,10 +115,33 @@ export function ProductCard({
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
         />
-        {badge ? <div className="absolute left-2.5 top-2.5">{badge}</div> : null}
-        {ribbon ? <div className="absolute inset-x-0 bottom-0">{ribbon}</div> : null}
+        {images.length > 1 ? (
+          // Above the title's stretched link, or a swipe would never reach it; so a tap is handed to that link.
+          <div className="absolute inset-0 z-[1] hidden [@media(hover:none)]:block" aria-hidden="true">
+            <div
+              data-photos
+              tabIndex={-1}
+              onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+              onClick={() => card.current?.querySelector<HTMLElement>('[data-open]')?.click()}
+              className="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {images.map((src) => (
+                <img key={src} src={src} alt="" loading="lazy" className="size-full flex-none snap-center snap-always object-cover" />
+              ))}
+            </div>
+            <div className={`pointer-events-none absolute inset-x-0 flex justify-center ${action && !overlay ? 'bottom-[62px]' : 'bottom-2.5'}`}>
+              <span className="flex gap-1 rounded-full bg-surface/85 px-2 py-1.5">
+                {images.map((src, i) => (
+                  <span key={src} data-dot={i === at ? 'on' : ''} className={`size-1.5 rounded-full ${i === at ? 'bg-fg' : 'bg-fg/25'}`} />
+                ))}
+              </span>
+            </div>
+          </div>
+        ) : null}
+        {badge ? <div className="absolute left-2.5 top-2.5 z-[2]">{badge}</div> : null}
+        {ribbon ? <div className="absolute pointer-events-none inset-x-0 bottom-0 z-[2]">{ribbon}</div> : null}
         {overlay ? (
-          <div className={`absolute inset-0 grid place-items-center bg-page/70 text-sm ${L.overlay} text-fg backdrop-blur-[1px]`}>
+          <div className={`pointer-events-none absolute inset-0 z-[2] grid place-items-center bg-page/70 text-sm ${L.overlay} text-fg backdrop-blur-[1px]`}>
             {overlay}
           </div>
         ) : null}
@@ -124,15 +156,15 @@ export function ProductCard({
           <span className={L.eyebrow}>{eyebrow}</span>
         ) : null}
         {Tag ? (
-          <Tag {...linkProps} className={`${STRETCH} hover:underline`}>
+          <Tag {...linkProps} data-open className={`${STRETCH} hover:underline`}>
             {name}
           </Tag>
         ) : href ? (
-          <a href={href} onClick={onClick} className={`${STRETCH} hover:underline`}>
+          <a href={href} onClick={onClick} data-open className={`${STRETCH} hover:underline`}>
             {name}
           </a>
         ) : onClick ? (
-          <button type="button" onClick={onClick} className={`${STRETCH} text-left hover:underline`}>
+          <button type="button" onClick={onClick} data-open className={`${STRETCH} text-left hover:underline`}>
             {name}
           </button>
         ) : (
