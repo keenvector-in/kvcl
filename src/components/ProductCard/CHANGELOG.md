@@ -1,5 +1,10 @@
 # ProductCard changelog
 
+## 1.5.0 — 2026-12-27
+
+- `images`: with two or more photos, a touch screen can swipe through them on the card, with dots. A tap
+  still opens the product. Cards without `images`, and cards used with a mouse, are unchanged.
+
 ## 1.4.1 — 2026-12-25
 
 - The whole card opens the product. Before, only the title was a link, so tapping the photo did nothing.
