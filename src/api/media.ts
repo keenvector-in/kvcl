@@ -101,14 +101,16 @@ export function mediaApi(http: HttpClient) {
     deleteAIKey: (tenantId: string) => http.request<void>('/v1/media/ai/key', { method: 'DELETE', tenantId }),
     /**
      * Changes a product photo as `prompt` says and returns a preview (base64 JPEG) that is not stored: send it
-     * through `upload` to keep it. Takes up to 75 seconds. 422 `edit_refused`, 409 `no_ai_key` / `ai_billing`,
+     * through `upload` to keep it. `color` recolours the product, for another colour it is sold in, and then
+     * `prompt` may be empty. Takes up to 75 seconds. 422 `edit_refused`, 409 `no_ai_key` / `ai_billing`,
      * 429 `edit_limit` (10 a minute), 502 `edit_failed`.
      */
-    editPhoto: (tenantId: string, photo: File | string, prompt: string) => {
+    editPhoto: (tenantId: string, photo: File | string, prompt: string, color?: string) => {
       const body = new FormData()
       if (typeof photo === 'string') body.set('asset_id', photo)
       else body.set('file', photo)
       body.set('prompt', prompt)
+      if (color) body.set('color', color)
       return http.request<{ image: string }>('/v1/media/ai/edit', { method: 'POST', body, tenantId })
     }
   }
