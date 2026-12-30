@@ -20,3 +20,12 @@ export interface WorkflowGraph {
   nodes: WorkflowNode[];
   edges: WorkflowEdge[];
 }
+
+/** One Instagram post or reel the Comment Received trigger can be set to. */
+export interface WorkflowPost {
+  id: string;
+  label: string;
+  detail?: string;
+  /** Thumbnail URL. */
+  image?: string;
+}

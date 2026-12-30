@@ -1,5 +1,9 @@
 # WorkflowBuilder changelog
 
+## 1.19.0 — 2026-12-31
+
+- New `posts` prop (`{ id, label, detail?, image? }[]`). **Comment Received** then shows the account's recent posts and reels with their pictures instead of asking for a post ID. A chosen post missing from the list stays selected. `WorkflowPost` is exported.
+
 ## 1.18.0 — 2026-12-14
 
 - **Send WhatsApp** may use its own text again: the picker is **Message** with *Write it here*, like other send steps. Send WhatsApp, and Reply, without a template show a warning: own text reaches the customer only within 24 hours of their last message (fine while they talk to the workflow); later updates need a Meta-approved template. workflow-engine publishes either. `templateOnlyStepTypes` is removed.

@@ -223,7 +223,7 @@ const specs: WorkflowNodeSpec[] = [
       { key: 'keyword', label: 'Only comments containing', placeholder: 'Leave empty for every comment' },
     ],
     defaults: { media_id: '', keyword: '' },
-    help: 'Starts on a comment on your Instagram posts. {{message.body}} is the comment. Answer it with Reply to Comment and Private Reply.',
+    help: 'Starts on a comment on your Instagram posts. {{message.body}} is the comment. Answer it with Reply to Comment and Private Reply. Each post or reel can have its own workflow; one set to every post answers the rest.',
   },
 
   {
