@@ -19,7 +19,7 @@ import { workflowNodeCatalog, workflowNodeGroups, type WorkflowFieldOption, type
 import { CanvasNode, NodeActionsContext, type CanvasNodeType } from './CanvasNode';
 import { NodeConfigPanel } from './NodeConfigPanel';
 import { kindStyles, typeIcons } from './styles';
-import type { WorkflowEdge, WorkflowGraph, WorkflowNode } from './types';
+import type { WorkflowEdge, WorkflowGraph, WorkflowNode, WorkflowPost } from './types';
 
 export interface WorkflowBuilderProps {
   /**
@@ -40,6 +40,11 @@ export interface WorkflowBuilderProps {
    * Omit to hide the picker.
    */
   templates?: WorkflowFieldOption[];
+  /**
+   * The connected Instagram account's recent posts and reels. Comment Received
+   * then shows them as a picker; omit it and the step asks for a post ID.
+   */
+  posts?: WorkflowPost[];
 }
 
 const nodeTypes = { wf: CanvasNode };
@@ -67,7 +72,7 @@ function toGraph(nodes: CanvasNodeType[], edges: Edge[]): WorkflowGraph {
   };
 }
 
-function Builder({ defaultValue, onChange, readOnly = false, title, actions, className = '', templates }: WorkflowBuilderProps) {
+function Builder({ defaultValue, onChange, readOnly = false, title, actions, className = '', templates, posts }: WorkflowBuilderProps) {
   const { screenToFlowPosition } = useReactFlow();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [nodes, setNodes] = useState<CanvasNodeType[]>(() => defaultValue.nodes.map(toCanvasNode));
@@ -326,7 +331,7 @@ function Builder({ defaultValue, onChange, readOnly = false, title, actions, cla
 
         <aside aria-label="Step settings" className="w-80 shrink-0 overflow-y-auto border-l border-line bg-surface max-md:hidden">
           {selected ? (
-            <NodeConfigPanel node={selected} onChange={patchSelected} onDelete={deleteSelected} readOnly={readOnly} templates={templates} />
+            <NodeConfigPanel node={selected} onChange={patchSelected} onDelete={deleteSelected} readOnly={readOnly} templates={templates} posts={posts} />
           ) : (
             <div className="flex h-full items-center justify-center p-6 text-center text-sm text-fg-subtle">
               {readOnly ? 'Click a step to view its settings.' : 'Click a step to edit it. Use + in the left list to add one.'}
@@ -351,4 +356,4 @@ export function WorkflowBuilder(props: WorkflowBuilderProps) {
   );
 }
 
-export type { WorkflowEdge, WorkflowGraph, WorkflowNode } from './types';
+export type { WorkflowEdge, WorkflowGraph, WorkflowNode, WorkflowPost } from './types';

@@ -62,7 +62,7 @@ export { ColorModeToggle, applyStoredColorMode, useColorMode } from './component
 export type { ColorMode, ColorModeToggleProps } from './components/ColorModeToggle/index';
 export type { AppShellProps, AppShellNavItem } from './components/AppShell/index';
 export { WorkflowBuilder } from './components/WorkflowBuilder/index';
-export type { WorkflowBuilderProps, WorkflowEdge, WorkflowGraph, WorkflowNode } from './components/WorkflowBuilder/index';
+export type { WorkflowBuilderProps, WorkflowEdge, WorkflowGraph, WorkflowNode, WorkflowPost } from './components/WorkflowBuilder/index';
 export { NodeConfigPanel } from './components/WorkflowBuilder/NodeConfigPanel';
 export type { NodeConfigPanelProps } from './components/WorkflowBuilder/NodeConfigPanel';
 export { workflowNodeCatalog, workflowNodeGroups, workflowChannels, templateStepTypes } from './components/WorkflowBuilder/catalog';

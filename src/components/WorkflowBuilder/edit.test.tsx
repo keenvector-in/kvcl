@@ -170,3 +170,34 @@ describe('WorkflowBuilder message templates', () => {
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 });
+
+describe('WorkflowBuilder post picker', () => {
+  const graph = (media_id: string) => ({
+    nodes: [{ id: 'c', type: 'comment_received', label: 'Comments', position: { x: 0, y: 0 }, config: { media_id, keyword: '' } }],
+    edges: [],
+  });
+  const posts = [{ id: '1', label: 'New saree', detail: 'Reel', image: 'https://cdn/t.jpg' }];
+
+  it('picking a reel writes its id, and every post clears it', () => {
+    const onChange = vi.fn();
+    render(<WorkflowBuilder defaultValue={graph('')} posts={posts} onChange={onChange} />);
+    fireEvent.click(screen.getByText('Comments'));
+    expect(screen.getByRole('radio', { name: /Every post and reel/ })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: /New saree/ }));
+    expect(onChange.mock.calls.at(-1)?.[0].nodes[0].config.media_id).toBe('1');
+    fireEvent.click(screen.getByRole('radio', { name: /Every post and reel/ }));
+    expect(onChange.mock.calls.at(-1)?.[0].nodes[0].config.media_id).toBe('');
+  });
+
+  it('keeps a chosen post that is not in the list', () => {
+    render(<WorkflowBuilder defaultValue={graph('99')} posts={posts} />);
+    fireEvent.click(screen.getByText('Comments'));
+    expect(screen.getByRole('radio', { name: /ID 99/ })).toBeChecked();
+  });
+
+  it('without posts asks for the ID', () => {
+    render(<WorkflowBuilder defaultValue={graph('99')} />);
+    fireEvent.click(screen.getByText('Comments'));
+    expect(screen.getByLabelText('Only this post (ID)')).toHaveValue('99');
+  });
+});
