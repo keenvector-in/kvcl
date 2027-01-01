@@ -57,7 +57,7 @@ export function ScrollRail({ children, title, action, arrows = true, gap = 4, cl
           <div className="flex items-center gap-2">
             {action}
             {arrows ? (
-              <div className="hidden gap-1.5 sm:flex">
+              <div className="hidden gap-2 sm:flex">
                 <button type="button" className={arrow} onClick={() => page(-1)} disabled={at.start} aria-label="Scroll left">
                   <ChevronLeft className="h-4 w-4" aria-hidden />
                 </button>

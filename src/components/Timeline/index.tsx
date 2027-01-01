@@ -60,7 +60,7 @@ export function Timeline({ entries, currentIndex, size = 'md', className = '', a
                 className={`absolute left-[11px] top-6 bottom-0 w-px ${tone === 'muted' ? 'bg-line' : 'bg-line-strong'}`}
               />
             ) : null}
-            <span className={`relative z-[1] grid size-6 flex-none place-items-center rounded-full text-[11px] ${DOT[tone]}`}>
+            <span className={`relative z-[1] grid size-6 flex-none place-items-center rounded-full text-xs ${DOT[tone]}`}>
               {e.icon ?? <span className="size-1.5 rounded-full bg-current" />}
             </span>
             <div className={`min-w-0 flex-1 ${size === 'sm' ? 'text-sm' : ''}`}>
@@ -68,7 +68,7 @@ export function Timeline({ entries, currentIndex, size = 'md', className = '', a
                 <b className={current ? 'text-fg' : 'font-semibold text-fg-muted'}>{e.title}</b>
                 {e.time ? <span className="text-xs tabular-nums text-fg-subtle">{e.time}</span> : null}
               </div>
-              {e.meta ? <p className="mt-0.5 text-xs text-fg-muted">{e.meta}</p> : null}
+              {e.meta ? <p className="mt-1 text-xs text-fg-muted">{e.meta}</p> : null}
             </div>
           </li>
         );

@@ -16,11 +16,11 @@ export function Pane({ title, actions, flush, className = '', children, ...rest 
       {...rest}
     >
       {/* wraps rather than squeezing: on a phone the actions drop below a title they would cut to "Razor…" */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-5 py-4">
-        <h2 className="min-w-[8rem] flex-1 truncate text-base font-bold">{title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-6 py-4">
+        <h2 className="min-w-[8rem] flex-1 truncate text-xl leading-7 font-semibold">{title}</h2>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
-      <div className={flush ? 'min-w-0 flex-1' : 'min-w-0 flex-1 p-5'}>{children}</div>
+      <div className={flush ? 'min-w-0 flex-1' : 'min-w-0 flex-1 p-6'}>{children}</div>
     </section>
   );
 }

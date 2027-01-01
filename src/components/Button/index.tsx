@@ -30,9 +30,9 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'px-3.5 py-1.5 text-xs',
-  md: 'px-5 py-2.5 text-sm',
-  lg: 'px-7 py-3.5 text-base',
+  sm: 'min-h-8 px-3 py-1 text-xs',
+  md: 'min-h-10 px-5 py-2 text-sm',
+  lg: 'min-h-12 px-8 py-3 text-base',
 };
 
 /** `link` is text only — no box padding, so it sits inline in a sentence. */

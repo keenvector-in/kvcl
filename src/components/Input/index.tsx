@@ -12,7 +12,7 @@ export function Input({ label, error, hint, className = '', ...rest }: InputProp
   const errorId = error ? `${id}-error` : undefined;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-sm font-medium text-fg-muted">
         {label}
       </label>
@@ -20,7 +20,7 @@ export function Input({ label, error, hint, className = '', ...rest }: InputProp
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={errorId ?? hintId}
-        className={`rounded-xl border bg-surface px-4 py-2.5 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-brand-400 ${
+        className={`rounded-xl border bg-surface min-h-10 px-4 py-2 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-brand-400 ${
           error ? 'border-red-500/60' : 'border-line'
         } ${className}`}
         {...rest}

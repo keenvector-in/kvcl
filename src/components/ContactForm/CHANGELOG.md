@@ -1,5 +1,9 @@
 # ContactForm changelog
 
+## 1.2.1 — 2027-01-01
+
+- Spacing and text sizes follow the shared grid (steps of 4 px, 8 px for layout).
+
 ## 1.2.0 — 2026-09-30
 
 - Checks e-mail and phone (an Indian mobile, pasted with or without +91) and numbers before sending, each message under its own question.

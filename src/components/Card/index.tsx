@@ -10,17 +10,17 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'>
   children: ReactNode;
 }
 
-const surface = 'rounded-[var(--kv-card-radius,1rem)] border border-line bg-surface text-fg shadow-[var(--kv-card-shadow,var(--shadow-soft))] backdrop-blur-sm';
+const surface = 'rounded-[var(--kv-card-radius,1rem)] border border-line bg-surface text-fg shadow-[var(--kv-card-shadow,var(--shadow-soft))]';
 
 export function Card({ title, actions, padded = true, children, className = '', ...rest }: CardProps) {
   if (title || actions) {
     return (
       <div className={`${surface} ${className}`} {...rest}>
-        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-          {typeof title === 'string' ? <h3 className="text-sm font-semibold text-fg">{title}</h3> : title}
+        <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
+          {typeof title === 'string' ? <h3 className="text-base font-semibold text-fg">{title}</h3> : title}
           {actions ? <div className="flex flex-none items-center gap-2">{actions}</div> : null}
         </div>
-        <div className={padded ? 'p-5' : ''}>{children}</div>
+        <div className={padded ? 'p-6' : ''}>{children}</div>
       </div>
     );
   }

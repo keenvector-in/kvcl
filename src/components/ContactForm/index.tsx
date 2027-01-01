@@ -159,7 +159,7 @@ export function ContactForm({ fields, onSubmit, submitting, error, submitLabel =
             const picked = f.type === 'checkboxes' ? ((v as string[]) ?? []) : [];
             return (
               <fieldset key={f.id} className={`mb-4 min-w-0 border-0 p-0 ${cls}`} aria-invalid={!!err}>
-                <legend className="mb-1.5 text-sm font-semibold text-fg">{label}</legend>
+                <legend className="mb-2 text-sm font-semibold text-fg">{label}</legend>
                 <div className="flex flex-wrap gap-x-5 gap-y-2">
                   {(f.options ?? []).map((o) =>
                     f.type === 'radio' ? (

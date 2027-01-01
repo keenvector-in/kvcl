@@ -1,5 +1,9 @@
 # AuthLayout changelog
 
+## 1.3.2 — 2027-01-01
+
+- Spacing and text sizes follow the shared grid (steps of 4 px, 8 px for layout).
+
 ## 1.3.1 — 2026-12-20
 
 - With `as="div"` (inside an app that has its own header) the brand panel is hidden below `lg`, so a

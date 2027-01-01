@@ -1,5 +1,9 @@
 # Sidebar changelog
 
+## 1.4.1 — 2027-01-01
+
+- Spacing and text sizes follow the shared grid (steps of 4 px, 8 px for layout).
+
 ## 1.4.0 — 2026-12-19
 
 - Opt-in `tone="light"`: white column, plain group names, current page in bold with a brand bar, counts in the warning colour. Default `rail` is unchanged.

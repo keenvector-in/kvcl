@@ -95,13 +95,13 @@ export function TrendChart({ points, label, formatValue = (y) => y.toLocaleStrin
           {grid.map((g) => (
             <g key={g}>
               <line x1={PAD.left} x2={width - PAD.right} y1={yAt(g)} y2={yAt(g)} className="stroke-line" strokeWidth={1} />
-              <text x={PAD.left - 8} y={yAt(g)} dy="0.32em" textAnchor="end" className="fill-fg-subtle text-[11px]">
+              <text x={PAD.left - 8} y={yAt(g)} dy="0.32em" textAnchor="end" className="fill-fg-subtle text-xs">
                 {tick(g)}
               </text>
             </g>
           ))}
           {xLabels.map((i) => (
-            <text key={i} x={xAt(i)} y={height - 8} textAnchor={i === 0 && points.length > 1 ? 'start' : i === points.length - 1 && points.length > 1 ? 'end' : 'middle'} className="fill-fg-subtle text-[11px]">
+            <text key={i} x={xAt(i)} y={height - 8} textAnchor={i === 0 && points.length > 1 ? 'start' : i === points.length - 1 && points.length > 1 ? 'end' : 'middle'} className="fill-fg-subtle text-xs">
               {formatX(points[i].x)}
             </text>
           ))}
@@ -117,7 +117,7 @@ export function TrendChart({ points, label, formatValue = (y) => y.toLocaleStrin
         {a ? (
           <div
             role="status"
-            className="pointer-events-none absolute top-1 -translate-x-1/2 whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs shadow-card"
+            className="pointer-events-none absolute top-1 -translate-x-1/2 whitespace-nowrap rounded-lg border border-line bg-surface px-2 py-2 text-xs shadow-card"
             style={{ left: tipLeft }}
           >
             <b className="block text-sm font-semibold text-fg tabular-nums">{formatValue(a.y)}</b>
@@ -128,15 +128,15 @@ export function TrendChart({ points, label, formatValue = (y) => y.toLocaleStrin
       <details className="mt-2 text-sm">
         <summary className="cursor-pointer text-fg-muted hover:text-fg">Show as table</summary>
         <div className="mt-2 max-h-64 overflow-auto rounded-lg border border-line">
-          <table className="w-full text-left text-[0.82rem]">
+          <table className="w-full text-left text-sm">
             <caption className="sr-only">{label}</caption>
             <tbody>
               {points.map((p) => (
                 <tr key={p.x} className="border-b border-line last:border-0">
-                  <th scope="row" className="px-3 py-1.5 font-normal text-fg-muted">
+                  <th scope="row" className="px-3 py-2 font-normal text-fg-muted">
                     {formatX(p.x)}
                   </th>
-                  <td className="px-3 py-1.5 text-right tabular-nums text-fg">{formatValue(p.y)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-fg">{formatValue(p.y)}</td>
                 </tr>
               ))}
             </tbody>

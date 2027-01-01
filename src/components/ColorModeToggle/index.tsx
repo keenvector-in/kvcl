@@ -87,7 +87,7 @@ export function ColorModeToggle({ className = '', showLabel = false }: ColorMode
       onClick={() => setMode(next)}
       aria-label={`Theme: ${current}. Switch to ${labels[next]}`}
       title={`Theme: ${current}. Click for ${labels[next]}`}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-fg-muted hover:bg-fg/5 hover:text-fg ${className}`}
+      className={`inline-flex h-8 items-center gap-2 rounded-md px-2 text-xs font-medium text-fg-muted hover:bg-fg/5 hover:text-fg ${className}`}
     >
       <Icon className="h-4 w-4" aria-hidden />
       {showLabel && <span>{labels[mode]}</span>}

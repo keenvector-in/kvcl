@@ -53,10 +53,10 @@ function Frame({
   children,
 }: FieldProps & { fieldId: string; children: ReactNode }) {
   return (
-    <div className={`mb-3 flex w-full flex-col gap-1.5 ${className}`} style={style}>
+    <div className={`mb-3 flex w-full flex-col gap-2 ${className}`} style={style}>
       <label
         htmlFor={fieldId}
-        className={hideLabel ? 'sr-only' : 'text-[13px] font-semibold text-fg-muted'}
+        className={hideLabel ? 'sr-only' : 'text-sm font-semibold text-fg-muted'}
       >
         {label}
       </label>

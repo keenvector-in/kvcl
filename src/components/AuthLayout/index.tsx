@@ -55,7 +55,7 @@ export function AuthLayout({
               {mark}
             </span>
           ) : null}
-          <div className="flex min-w-0 items-baseline gap-x-3 gap-y-0.5 max-lg:flex-wrap">
+          <div className="flex min-w-0 items-baseline gap-x-3 gap-y-1 max-lg:flex-wrap">
             <b className="text-lg leading-tight">{brand}</b>
             {subtitle ? <small className="text-sm text-white/65">{subtitle}</small> : null}
           </div>
@@ -65,8 +65,8 @@ export function AuthLayout({
           {benefits.length ? (
             <ul className="mt-10 grid list-none gap-0 p-0">
               {benefits.map((b, i) => (
-                <li key={i} className="flex items-start gap-3 border-t border-white/15 py-3.5 text-[15px] text-white/85">
-                  <span className="mt-0.5 flex-none text-warm-500">
+                <li key={i} className="flex items-start gap-3 border-t border-white/15 py-4 text-base text-white/85">
+                  <span className="mt-1 flex-none text-warm-500">
                     <Icon name={b.icon} size={18} />
                   </span>
                   <span>{b.text}</span>

@@ -4,7 +4,7 @@ import { Card } from '../Card/index';
 // An accent tile can't be a <Card className="bg-brand-500">: both backgrounds are utilities in the
 // same layer, so the stylesheet's order decides and Card's own `bg-surface` wins. It gets Card's
 // shape from its own element instead.
-const accentSurface = 'rounded-2xl border border-transparent bg-brand-500 text-on-brand shadow-soft';
+const accentSurface = 'rounded-[var(--kv-card-radius,1rem)] border border-transparent bg-brand-500 text-on-brand shadow-soft';
 
 export interface StatCardProps {
   label: ReactNode;
@@ -32,12 +32,12 @@ export function StatCard({
 }: StatCardProps) {
   const muted = accent ? 'text-on-brand/70' : 'text-fg-subtle';
   const Surface = accent
-    ? ({ children: inner }: { children: ReactNode }) => <div className={`${accentSurface} p-5 ${className}`}>{inner}</div>
-    : ({ children: inner }: { children: ReactNode }) => <Card className={`p-5 ${className}`}>{inner}</Card>;
+    ? ({ children: inner }: { children: ReactNode }) => <div className={`${accentSurface} p-6 ${className}`}>{inner}</div>
+    : ({ children: inner }: { children: ReactNode }) => <Card padded={false} className={`p-6 ${className}`}>{inner}</Card>;
   return (
     <Surface>
       <div className="flex items-start justify-between gap-2">
-        <p className={`flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide ${muted}`}>{label}</p>
+        <p className={`flex items-center gap-2 text-sm font-medium ${muted}`}>{label}</p>
         {icon ? <span className={`${muted} [&>svg]:h-4 [&>svg]:w-4`}>{icon}</span> : null}
       </div>
       {loading ? (

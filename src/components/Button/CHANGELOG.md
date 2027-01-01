@@ -1,5 +1,9 @@
 # Button changelog
 
+## 1.6.1 — 2027-01-01
+
+- Heights are 32, 40 and 48 px.
+
 ## 1.6.0 — 2026-12-19
 
 - Corner radius reads `--kv-button-radius` (default stays a pill), so a console can square its buttons without touching other portals.

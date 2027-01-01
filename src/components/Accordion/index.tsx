@@ -36,7 +36,7 @@ export function Accordion({ title, description, icon, meta, defaultOpen, group, 
       className={`group/acc min-w-0 ${card ? 'rounded-2xl border border-line bg-surface text-fg shadow-soft' : 'rounded-xl border border-line bg-surface'} ${className}`}
     >
       <summary
-        className={`flex cursor-pointer list-none items-center gap-2.5 rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400 [&::-webkit-details-marker]:hidden ${card ? 'px-5 py-4' : 'px-3 py-2.5'}`}
+        className={`flex cursor-pointer list-none items-center gap-2 rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400 [&::-webkit-details-marker]:hidden ${card ? 'px-5 py-4' : 'px-3 py-2'}`}
       >
         {icon ? (
           <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-lg bg-brand-500/10 text-brand-500">
@@ -44,10 +44,10 @@ export function Accordion({ title, description, icon, meta, defaultOpen, group, 
           </span>
         ) : null}
         <span className="min-w-0 flex-1">
-          <span className={`block truncate font-bold text-fg ${card ? 'text-[0.95rem]' : 'text-sm'}`}>{title}</span>
-          {description ? <span className="block truncate text-[0.8rem] font-normal text-fg-muted">{description}</span> : null}
+          <span className={`block truncate font-bold text-fg ${card ? 'text-base' : 'text-sm'}`}>{title}</span>
+          {description ? <span className="block truncate text-sm font-normal text-fg-muted">{description}</span> : null}
         </span>
-        {meta ? <span className="flex flex-none items-center gap-2 text-[0.8rem] text-fg-muted">{meta}</span> : null}
+        {meta ? <span className="flex flex-none items-center gap-2 text-sm text-fg-muted">{meta}</span> : null}
         <ChevronDown
           aria-hidden="true"
           className="h-4 w-4 flex-none text-fg-subtle transition-transform duration-200 group-open/acc:rotate-180 motion-reduce:transition-none"

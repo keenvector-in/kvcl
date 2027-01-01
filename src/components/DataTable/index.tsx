@@ -235,7 +235,7 @@ export function DataTable<T>({
                     <td
                       key={col.key}
                       data-label={cellLabel(col)}
-                      className={`px-4 py-3 text-fg ${alignClass[col.align ?? 'left']} ${col.className ?? ''} max-sm:flex max-sm:items-baseline max-sm:justify-between max-sm:gap-3 max-sm:py-1.5 max-sm:text-right max-sm:before:shrink-0 max-sm:before:text-left max-sm:before:text-xs max-sm:before:font-medium max-sm:before:text-fg-subtle max-sm:before:content-[attr(data-label)] max-sm:empty:hidden`}
+                      className={`px-4 py-3 text-fg ${alignClass[col.align ?? 'left']} ${col.className ?? ''} max-sm:flex max-sm:items-baseline max-sm:justify-between max-sm:gap-3 max-sm:py-2 max-sm:text-right max-sm:before:shrink-0 max-sm:before:text-left max-sm:before:text-xs max-sm:before:font-medium max-sm:before:text-fg-subtle max-sm:before:content-[attr(data-label)] max-sm:empty:hidden`}
                     >
                       {col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key] ?? '')}
                     </td>

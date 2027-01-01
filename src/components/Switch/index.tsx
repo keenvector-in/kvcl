@@ -11,7 +11,7 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 /** On/off toggle: a native checkbox with `role="switch"`, so Space toggles it and `checked`/`onChange` work as usual. */
 export function Switch({ label, hideLabel, className = '', ...input }: SwitchProps) {
   return (
-    <label className={`inline-flex cursor-pointer items-center gap-2 text-[13px] text-fg ${className}`}>
+    <label className={`inline-flex cursor-pointer items-center gap-2 text-sm text-fg ${className}`}>
       <span className="relative h-[22px] w-10 flex-none">
         <input
           type="checkbox"

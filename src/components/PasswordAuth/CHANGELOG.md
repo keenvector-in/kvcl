@@ -1,5 +1,9 @@
 # PasswordAuth changelog
 
+## 1.5.1 — 2027-01-01
+
+- Spacing and text sizes follow the shared grid (steps of 4 px, 8 px for layout).
+
 ## 1.5.0 — 2026-12-13
 
 - New `FacebookButton` (`startUrl`, `next`, same props as `GoogleButton`): "Continue with Facebook" with Facebook's

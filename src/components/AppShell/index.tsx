@@ -68,7 +68,7 @@ function LayoutShell({
         {sidebar}
       </div>
       {sidebarOpen ? (
-        <div className="fixed inset-0 z-40 bg-black/45 lg:hidden" onClick={onSidebarClose} />
+        <div className="fixed inset-0 kv-scrim z-40 lg:hidden" onClick={onSidebarClose} />
       ) : null}
       <div className="flex min-w-0 flex-col">
         {topbar}

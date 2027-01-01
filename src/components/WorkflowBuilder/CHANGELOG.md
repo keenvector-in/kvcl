@@ -1,5 +1,9 @@
 # WorkflowBuilder changelog
 
+## 1.19.1 — 2027-01-01
+
+- Spacing and text sizes follow the shared grid (steps of 4 px, 8 px for layout).
+
 ## 1.19.0 — 2026-12-31
 
 - New `posts` prop (`{ id, label, detail?, image? }[]`). **Comment Received** then shows the account's recent posts and reels with their pictures instead of asking for a post ID. A chosen post missing from the list stays selected. `WorkflowPost` is exported.

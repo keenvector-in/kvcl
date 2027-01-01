@@ -1,5 +1,9 @@
 # AppShell changelog
 
+## 1.3.1 — 2027-01-01
+
+- Softer dimming behind the open menu.
+
 ## 1.3.0 — 2026-09-28
 
 - The small-screen sidebar drawer keeps Tab focus inside it while open (shared `useOverlay` focus trap).

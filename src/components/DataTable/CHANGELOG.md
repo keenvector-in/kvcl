@@ -1,5 +1,9 @@
 # DataTable changelog
 
+## 1.7.1 — 2027-01-01
+
+- Spacing and text sizes follow the shared grid (steps of 4 px, 8 px for layout).
+
 ## 1.7.0 — 2026-12-19
 
 - Header size, weight, case and tracking read `--kv-table-head-size`, `--kv-table-head-weight`, `--kv-table-head-case` and `--kv-table-head-tracking`; corners read `--kv-card-radius`. Defaults unchanged.

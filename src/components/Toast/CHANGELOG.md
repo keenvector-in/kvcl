@@ -1,5 +1,9 @@
 # Toast changelog
 
+## 1.3.0 — 2027-01-01
+
+- Frosted glass, 24 px from the corner.
+
 ## 1.2.0 — 2026-09-20
 
 - Merged the KeenPlaza toast system in: `toast()` and `<Toaster />` now ship alongside `ToastProvider`/`useToast`, both feeding one internal store. `ToastProvider` mounts a `<Toaster />` itself, so its API is unchanged.

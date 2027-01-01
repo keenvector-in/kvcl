@@ -36,7 +36,7 @@ export function Modal({ title, onClose, children, footer, size = 'md', width, cl
   return createPortal(
     <div className="fixed inset-0 z-[1000]">
       <div
-        className="absolute inset-0 bg-ink-950/45 backdrop-blur-[3px] transition-opacity duration-200 starting:opacity-0"
+        className="absolute inset-0 kv-scrim transition-opacity duration-200 starting:opacity-0"
         onClick={closeOnBackdrop ? onClose : undefined}
       />
       <div
@@ -46,10 +46,10 @@ export function Modal({ title, onClose, children, footer, size = 'md', width, cl
         aria-modal="true"
         aria-labelledby={titleId}
         style={width ? { maxWidth: width } : undefined}
-        className={`relative mx-auto my-[5vh] flex max-h-[90vh] flex-col overflow-hidden rounded-2xl bg-surface text-fg shadow-card transition-all duration-200 starting:translate-y-3 starting:scale-[0.98] starting:opacity-0 ${widthClasses[effectiveSize]} ${className}`}
+        className={`relative mx-auto my-[5vh] flex max-h-[90vh] flex-col overflow-hidden kv-glass-dialog rounded-2xl text-fg transition-all duration-200 starting:translate-y-3 starting:scale-[0.98] starting:opacity-0 ${widthClasses[effectiveSize]} ${className}`}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-          <h2 id={titleId} className="text-base font-semibold">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
+          <h2 id={titleId} className="text-xl leading-7 font-semibold">
             {title}
           </h2>
           <button
@@ -57,16 +57,16 @@ export function Modal({ title, onClose, children, footer, size = 'md', width, cl
             aria-label="Close"
             data-overlay-close
             onClick={onClose}
-            className="rounded-lg p-1.5 text-fg-muted transition-colors hover:bg-fg/5 hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+            className="rounded-lg p-2 text-fg-muted transition-colors hover:bg-fg/5 hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
           </button>
         </div>
-        <div className="flex-1 overflow-auto p-5">{children}</div>
+        <div className="flex-1 overflow-auto p-6">{children}</div>
         {footer ? (
-          <div className="flex justify-end gap-3 border-t border-line bg-surface-2 px-5 py-4 max-[560px]:flex-col-reverse max-[560px]:items-stretch max-[560px]:[&>*]:w-full">
+          <div className="flex justify-end gap-3 border-t border-line px-6 py-4 max-[560px]:flex-col-reverse max-[560px]:items-stretch max-[560px]:[&>*]:w-full">
             {footer}
           </div>
         ) : null}
