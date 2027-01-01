@@ -202,7 +202,7 @@ function Builder({ defaultValue, onChange, readOnly = false, title, actions, cla
   const deleteSelected = () => selectedId && removeNode(selectedId);
   const nodeActions = useMemo(() => (readOnly ? null : { edit: setSelectedId, remove: removeNode }), [readOnly]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const iconButton = 'rounded-md p-1.5 text-fg-muted hover:bg-sunken hover:text-fg';
+  const iconButton = 'rounded-md p-2 text-fg-muted hover:bg-sunken hover:text-fg';
 
   const paletteItem = (spec: WorkflowNodeSpec) => {
     const Icon = typeIcons[spec.type] ?? kindStyles[spec.kind].icon;
@@ -217,14 +217,14 @@ function Builder({ defaultValue, onChange, readOnly = false, title, actions, cla
         }}
         onClick={() => addAtCenter(spec)}
         title={spec.preview ? `${spec.label} — preview, can't be published yet` : `Add ${spec.label}`}
-        className="flex cursor-grab items-center gap-2.5 rounded-lg border border-line bg-surface px-2.5 py-2 text-left text-sm font-medium text-fg shadow-sm hover:border-brand-300 hover:bg-brand-500/10 active:cursor-grabbing"
+        className="flex cursor-grab items-center gap-2 rounded-lg border border-line bg-surface px-2 py-2 text-left text-sm font-medium text-fg shadow-sm hover:border-brand-300 hover:bg-brand-500/10 active:cursor-grabbing"
       >
         <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${kindStyles[spec.kind].bg} ${kindStyles[spec.kind].text}`}>
           <Icon className="h-4 w-4" aria-hidden />
         </span>
         <span className="flex-1 truncate">{spec.label}</span>
         {spec.preview ? (
-          <span className="text-[10px] font-semibold uppercase text-fg-subtle">Soon</span>
+          <span className="text-xs font-semibold uppercase text-fg-subtle">Soon</span>
         ) : (
           <Plus className="h-4 w-4 text-fg-subtle" aria-hidden />
         )}
@@ -259,8 +259,8 @@ function Builder({ defaultValue, onChange, readOnly = false, title, actions, cla
               const soon = group.specs.filter((s) => s.preview);
               return (
                 <div key={group.title} className="mb-4">
-                  <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{group.title}</p>
-                  <div className="flex flex-col gap-1.5">{ready.map(paletteItem)}</div>
+                  <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{group.title}</p>
+                  <div className="flex flex-col gap-2">{ready.map(paletteItem)}</div>
                   {soon.length > 0 && (
                     // Preview steps can be designed and tested but not published — out of the way until asked for.
                     <details className="mt-1 group/soon">
@@ -268,7 +268,7 @@ function Builder({ defaultValue, onChange, readOnly = false, title, actions, cla
                         <span className="group-open/soon:hidden">+ {soon.length} coming soon</span>
                         <span className="hidden group-open/soon:inline">− Coming soon</span>
                       </summary>
-                      <div className="flex flex-col gap-1.5 opacity-80">{soon.map(paletteItem)}</div>
+                      <div className="flex flex-col gap-2 opacity-80">{soon.map(paletteItem)}</div>
                     </details>
                   )}
                 </div>

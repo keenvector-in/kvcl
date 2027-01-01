@@ -58,7 +58,7 @@ export function ColorField({ id: codeId, label, hint, value, onChange, onCommit,
           </span>
         </button>
         <label htmlFor={compact ? undefined : boxId} className={`min-w-0 flex-1 leading-tight ${compact ? 'ml-1 truncate text-sm text-fg' : ''}`}>
-          {compact ? label : <b className="text-[0.92rem] font-semibold text-fg">{label}</b>}
+          {compact ? label : <b className="text-base font-semibold text-fg">{label}</b>}
         </label>
         {onClear && value ? (
           <button type="button" disabled={disabled} onClick={onClear} aria-label={`Clear colour for ${label}`} className={`cursor-pointer rounded text-xs text-fg-subtle underline ${ring}`}>
@@ -68,7 +68,7 @@ export function ColorField({ id: codeId, label, hint, value, onChange, onCommit,
         {compact ? null : (
           <input
             id={boxId}
-            className={`h-[38px] w-[92px] flex-none rounded-lg border bg-surface px-2 text-center font-mono text-[0.82rem] font-semibold uppercase text-fg disabled:opacity-60 ${error ? 'border-danger' : 'border-line-strong'} ${ring}`}
+            className={`h-[38px] w-[92px] flex-none rounded-lg border bg-surface px-2 text-center font-mono text-sm font-semibold uppercase text-fg disabled:opacity-60 ${error ? 'border-danger' : 'border-line-strong'} ${ring}`}
             value={value}
             maxLength={7}
             disabled={disabled}
@@ -82,7 +82,7 @@ export function ColorField({ id: codeId, label, hint, value, onChange, onCommit,
           />
         )}
       </div>
-      {hint ? <p id={`${id}-hint`} className="m-0 mt-1.5 text-[0.82rem] text-fg-subtle">{hint}</p> : null}
+      {hint ? <p id={`${id}-hint`} className="m-0 mt-2 text-sm text-fg-subtle">{hint}</p> : null}
       {error ? <p id={`${id}-error`} role="alert" className="m-0 mt-1 text-right text-xs text-danger">{error}</p> : null}
       {shown ? (
         <div id={`${id}-panel`} role="group" aria-label={`Colours for ${label}`} className="mt-3 rounded-lg border border-line bg-surface-2 p-3">

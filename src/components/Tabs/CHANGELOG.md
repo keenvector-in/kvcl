@@ -1,5 +1,9 @@
 # Tabs changelog
 
+## 1.1.2 — 2027-01-01
+
+- Spacing and text sizes follow the shared grid (steps of 4 px, 8 px for layout).
+
 ## 1.1.1 — 2026-09-30
 
 - The underline tab bar no longer shows a stray vertical scrollbar (the active underline overflowed the list by 1px).

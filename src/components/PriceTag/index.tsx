@@ -37,7 +37,7 @@ export function PriceTag({ priceMinor, mrpMinor, currency = 'INR', size = 'md', 
           </span>
         ) : null}
       </span>
-      {discounted ? <span className="rounded-md bg-success-soft px-1.5 py-0.5 text-sm font-bold text-success">{pct}% off</span> : null}
+      {discounted ? <span className="rounded-md bg-success-soft px-2 py-1 text-sm font-bold text-success">{pct}% off</span> : null}
     </span>
   );
 }

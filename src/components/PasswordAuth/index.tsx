@@ -117,7 +117,7 @@ export function PasswordLoginForm({
       <button
         type="button"
         onClick={onForgotPassword}
-        className="self-center text-[13px] font-semibold text-brand-600 underline-offset-2 hover:underline"
+        className="self-center text-sm font-semibold text-brand-600 underline-offset-2 hover:underline"
       >
         Forgot password?
       </button>
@@ -236,7 +236,7 @@ export function ForgotPasswordForm({ forgotPassword, onBack, defaultEmail = '' }
 
   return (
     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-      <p className="text-[13px] text-fg-muted">
+      <p className="text-sm text-fg-muted">
         We'll email you a link to set a new password. It works once and expires shortly.
       </p>
       <TextField
@@ -278,7 +278,7 @@ export function ResetPasswordForm({ resetPassword, token, onDone }: ResetPasswor
 
   return (
     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-      <p className="text-[13px] text-fg-muted">Choose something you haven't used before.</p>
+      <p className="text-sm text-fg-muted">Choose something you haven't used before.</p>
       <TextField
         label="New password"
         type="password"
@@ -383,7 +383,7 @@ export function SessionsList({ sessions, revokeSession, revokeOtherSessions }: S
             className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2"
           >
             <span className="min-w-0">
-              <b className="block truncate text-[13px]">
+              <b className="block truncate text-sm">
                 {s.device_info || 'Unknown device'}
                 {s.current ? <span className="ml-2 text-xs font-semibold text-success">this device</span> : null}
               </b>
@@ -455,11 +455,11 @@ export function LoginDetailsPanel({ me, setEmail, changePassword, onUpdated, ses
       <div>
         {/* an account made with email alone has no phone: say nothing rather than a blank */}
         {me.phone ? (
-          <p className="mb-1 text-[13px] text-fg-muted">
+          <p className="mb-1 text-sm text-fg-muted">
             Mobile number <b className="text-fg">{me.phone}</b>
           </p>
         ) : null}
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-sm text-fg-muted">
           Email {me.email ? <b className="text-fg">{me.email}</b> : <span className="text-fg-subtle">not set yet</span>}
         </p>
         <form className="mt-3 flex flex-col gap-3" onSubmit={submit} noValidate>

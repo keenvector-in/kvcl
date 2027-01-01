@@ -43,29 +43,29 @@ const TONES = {
     head: 'border-b border-rail-line py-4',
     brand: 'text-lg font-semibold tracking-tight text-white',
     subtitle: 'text-[9px] font-semibold uppercase tracking-[0.14em] text-rail-fg/80',
-    group: 'pt-4 text-[10px] font-extrabold uppercase tracking-[0.14em] text-rail-fg/80',
-    link: 'w-full border-l-[3px] px-5 py-2.5 font-semibold',
+    group: 'pt-4 text-xs font-extrabold uppercase tracking-[0.14em] text-rail-fg/80',
+    link: 'w-full border-l-[3px] px-5 py-2 font-semibold',
     on: 'border-brand-400 bg-gradient-to-r from-brand-500/30 to-transparent text-white',
     off: 'border-transparent text-rail-fg hover:bg-white/5 hover:text-white',
-    count: 'rounded-full bg-warm-500 px-[7px] py-px text-[10px] font-extrabold text-white',
+    count: 'rounded-full bg-warm-500 px-2 py-px text-xs font-extrabold text-white',
     footer: 'border-rail-line',
   },
   light: {
     aside: 'w-64 border-line bg-surface text-fg-muted',
     head: 'pb-2 pt-5',
-    brand: 'text-[21px] font-bold leading-tight text-fg',
+    brand: 'text-xl font-bold leading-tight text-fg',
     subtitle: 'text-sm text-fg-subtle',
-    group: 'pt-5 text-[13.5px] font-semibold text-fg-subtle',
-    link: 'relative mx-2.5 w-[calc(100%-1.25rem)] rounded-md px-3 py-[7px] text-[15.5px] before:absolute before:inset-y-[7px] before:left-0 before:w-[3px] before:rounded-sm',
+    group: 'pt-5 text-sm font-semibold text-fg-subtle',
+    link: 'relative mx-2 w-[calc(100%-1.25rem)] rounded-md px-3 py-2 text-base before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-sm',
     on: 'bg-surface-2 font-bold text-fg before:bg-brand-500',
     off: 'font-medium hover:bg-surface-2 hover:text-fg',
-    count: 'text-[13.5px] font-bold text-warning',
+    count: 'text-sm font-bold text-warning',
     footer: 'border-line',
   },
 } as const;
 
 const linkBase =
-  'flex items-center gap-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400';
+  'flex items-center gap-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400';
 
 /** Admin navigation column: brand head, grouped links, footer slot. Place it in `AppShell`. */
 export function Sidebar<K extends string>({
@@ -85,7 +85,7 @@ export function Sidebar<K extends string>({
     <aside
       className={`sticky top-0 flex h-screen shrink-0 flex-col overflow-hidden border-r ${t.aside} ${className}`}
     >
-      <div className={`flex items-center gap-2.5 px-5 ${t.head}`}>
+      <div className={`flex items-center gap-2 px-5 ${t.head}`}>
         {mark ? (
           <span
             className="grid size-8 place-items-center rounded-[9px] bg-gradient-to-br from-logo-from via-logo-via to-logo-to font-extrabold text-white"
@@ -107,7 +107,7 @@ export function Sidebar<K extends string>({
         {groups.map((g, gi) => (
           <div key={g.label ?? gi}>
             {g.label ? (
-              <div className={`px-5 pb-1.5 ${t.group}`}>
+              <div className={`px-5 pb-2 ${t.group}`}>
                 {g.label}
               </div>
             ) : null}

@@ -1,5 +1,9 @@
 # Card changelog
 
+## 1.3.1 — 2027-01-01
+
+- 24 px padding, 16 px title; always solid (no background blur).
+
 ## 1.3.0 — 2026-12-19
 
 - Corner radius and shadow read `--kv-card-radius` and `--kv-card-shadow` (defaults unchanged).

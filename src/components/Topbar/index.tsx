@@ -18,7 +18,7 @@ export interface TopbarProps {
 export function Topbar({ title, crumb, actions, onMenu, titleAs: Title = 'h1', className = '' }: TopbarProps) {
   return (
     <header
-      className={`sticky top-0 z-40 flex min-h-[62px] items-center gap-4 border-b border-line bg-surface px-4 py-3 text-fg sm:px-6 ${className}`}
+      className={`sticky top-0 z-40 flex kv-glass-bar min-h-16 items-center gap-4 border-b border-line px-4 py-3 text-fg sm:px-6 ${className}`}
     >
       {onMenu ? (
         <button
@@ -34,7 +34,7 @@ export function Topbar({ title, crumb, actions, onMenu, titleAs: Title = 'h1', c
         {crumb ? <div className="truncate text-xs text-fg-muted">{crumb}</div> : null}
         <Title className="truncate text-xl font-bold tracking-tight">{title}</Title>
       </div>
-      {actions ? <div className="flex items-center gap-3 max-sm:gap-1.5">{actions}</div> : null}
+      {actions ? <div className="flex items-center gap-3 max-sm:gap-2">{actions}</div> : null}
     </header>
   );
 }

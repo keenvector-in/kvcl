@@ -60,16 +60,16 @@ export function Toaster() {
     () => items,
   );
   return createPortal(
-    <div className="pointer-events-none fixed right-5 bottom-5 z-[1200] flex flex-col gap-2" aria-live="polite" aria-relevant="additions">
+    <div className="pointer-events-none fixed right-6 bottom-6 z-[1200] flex flex-col gap-2" aria-live="polite" aria-relevant="additions">
       {list.map((t) => (
         <div
           key={t.id}
           role={t.type === 'error' ? 'alert' : 'status'}
-          className={`pointer-events-auto flex max-w-[360px] min-w-[270px] items-start gap-3 rounded-xl border border-line-strong bg-surface-2 px-4 py-3 text-sm text-fg shadow-card backdrop-blur-sm transition-all duration-200 starting:translate-y-3.5 starting:opacity-0 ${
+          className={`pointer-events-auto flex max-w-[360px] min-w-[270px] items-start gap-3 kv-glass rounded-xl px-4 py-3 text-sm text-fg transition-all duration-200 starting:translate-y-3.5 starting:opacity-0 ${
             t.leaving ? 'translate-y-2 opacity-0' : ''
           }`}
         >
-          <span className={`grid size-5 flex-none place-items-center rounded-full text-[12px] font-extrabold text-white ${GLYPH_BG[t.type]}`} aria-hidden="true">
+          <span className={`grid size-5 flex-none place-items-center rounded-full text-xs font-extrabold text-white ${GLYPH_BG[t.type]}`} aria-hidden="true">
             {GLYPH[t.type]}
           </span>
           <span>{t.message}</span>

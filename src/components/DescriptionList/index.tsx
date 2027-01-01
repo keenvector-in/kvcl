@@ -27,7 +27,7 @@ export function DescriptionList({ items, layout = 'rows', size = 'md', className
         {items.map((i, n) => (
           <div key={n} className={i.wide ? 'sm:col-span-2' : undefined}>
             <dt className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">{i.label}</dt>
-            <dd className="mt-0.5 text-fg">{i.value}</dd>
+            <dd className="mt-1 text-fg">{i.value}</dd>
           </div>
         ))}
       </dl>

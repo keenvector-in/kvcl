@@ -75,7 +75,7 @@ export function RatingStars({ value, onChange, count, size, label = 'Your rating
           tabIndex={s === focusable ? 0 : -1}
           onClick={() => pick(s)}
           onKeyDown={(e) => onKey(e, s)}
-          className="rounded-sm p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+          className="rounded-sm p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
         >
           <StarGlyph size={size ?? 28} fill={s <= value ? 1 : 0} />
         </button>

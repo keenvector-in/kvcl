@@ -54,7 +54,7 @@ export function Tabs<T extends string = string>({
 
   if (variant === 'segmented') {
     return (
-      <div role="group" aria-label={label} className={`inline-flex gap-0.5 rounded-lg bg-sunken p-0.5 ${className}`}>
+      <div role="group" aria-label={label} className={`inline-flex gap-1 rounded-lg bg-sunken p-1 ${className}`}>
         {items.map((t) => {
           const id = idOf(t);
           const active = id === value;
@@ -65,7 +65,7 @@ export function Tabs<T extends string = string>({
               aria-pressed={active}
               disabled={t.disabled}
               onClick={() => onChange(id)}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none ${active ? 'bg-surface text-fg shadow-soft' : 'text-fg-muted hover:text-fg'}`}
+              className={`rounded-md px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none ${active ? 'bg-surface text-fg shadow-soft' : 'text-fg-muted hover:text-fg'}`}
             >
               {t.label}
             </button>
@@ -95,10 +95,10 @@ export function Tabs<T extends string = string>({
             disabled={t.disabled}
             onClick={() => onChange(id)}
             onKeyDown={(e) => onKeyDown(e, i)}
-            className={`relative whitespace-nowrap px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400 disabled:opacity-50 disabled:pointer-events-none ${active ? 'text-brand-600 dark:text-brand-400' : 'text-fg-muted hover:text-fg'}`}
+            className={`relative whitespace-nowrap px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400 disabled:opacity-50 disabled:pointer-events-none ${active ? 'text-brand-600 dark:text-brand-400' : 'text-fg-muted hover:text-fg'}`}
           >
             {t.label}
-            {t.count ? <span className="ml-1.5 rounded-full bg-fg/10 px-1.5 text-[10px] text-fg-muted">{t.count}</span> : null}
+            {t.count ? <span className="ml-2 rounded-full bg-fg/10 px-2 text-xs text-fg-muted">{t.count}</span> : null}
             {active ? <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-brand-500" /> : null}
           </button>
         );

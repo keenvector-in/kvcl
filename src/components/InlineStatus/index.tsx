@@ -18,7 +18,7 @@ const toneClasses: Record<InlineStatusKind, string> = {
 /** One-line loading / empty / error / success message. Errors are announced as alerts, the rest politely. */
 export function InlineStatus({ kind, children, className = '' }: InlineStatusProps) {
   return (
-    <p role={kind === 'error' ? 'alert' : 'status'} className={`my-2.5 text-sm ${toneClasses[kind]} ${className}`}>
+    <p role={kind === 'error' ? 'alert' : 'status'} className={`my-2 text-sm ${toneClasses[kind]} ${className}`}>
       {children}
     </p>
   );

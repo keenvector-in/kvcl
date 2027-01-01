@@ -35,7 +35,7 @@ export function IconButton<T extends ElementType = 'button'>({
       {icon}
       {count ? (
         <span
-          className="absolute right-1.5 top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-surface bg-warm-500 px-1 text-[10px] font-bold text-white"
+          className="absolute right-1.5 top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-surface bg-warm-500 px-1 text-xs font-bold text-white"
           aria-hidden="true"
         >
           {count > 99 ? '99+' : count}

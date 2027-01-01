@@ -44,8 +44,8 @@ export function Select({
     [hint ? `${fieldId}-hint` : '', error ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className={`mb-3 flex flex-col gap-1.5 ${inline ? 'w-auto' : 'w-full'} ${className}`} style={style}>
-      <label htmlFor={fieldId} className={hideLabel ? 'sr-only' : 'text-[13px] font-semibold text-fg-muted'}>
+    <div className={`mb-3 flex flex-col gap-2 ${inline ? 'w-auto' : 'w-full'} ${className}`} style={style}>
+      <label htmlFor={fieldId} className={hideLabel ? 'sr-only' : 'text-sm font-semibold text-fg-muted'}>
         {label}
       </label>
       <div className="relative">

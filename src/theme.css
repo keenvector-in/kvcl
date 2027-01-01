@@ -130,7 +130,64 @@
   --shadow-card: 0 1px 1px rgba(15, 20, 36, 0.04), 0 16px 40px -12px color-mix(in oklab, var(--kv-brand, hsl(239 84% 60%)) 25%, transparent);
 }
 
+/* Layers. Page, then sheets (solid: cards, tables, forms), then glass for what floats over them:
+ * kv-glass-bar for a sticky bar, kv-glass for menus and toasts, kv-glass-dialog over a kv-scrim.
+ * Glass needs something behind it, so never use it for a card that sits on the plain page. */
+@utility kv-scrim {
+  background: rgb(15 20 36 / 0.38);
+  backdrop-filter: blur(6px);
+}
+@utility kv-glass {
+  border: 1px solid var(--kv-glass-edge, rgb(255 255 255 / 0.14));
+  background: color-mix(in srgb, var(--kv-glass, #171e30) 90%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 1px 2px rgb(15 20 36 / 0.08), 0 16px 40px -8px rgb(15 20 36 / 0.24), inset 0 1px 0 var(--kv-glass-shine, rgb(255 255 255 / 0.08));
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--kv-glass, #171e30);
+    backdrop-filter: none;
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--kv-glass, #171e30);
+  }
+}
+@utility kv-glass-dialog {
+  border: 1px solid var(--kv-glass-edge, rgb(255 255 255 / 0.14));
+  background: color-mix(in srgb, var(--kv-glass, #171e30) 92%, transparent);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 2px 4px rgb(15 20 36 / 0.1), 0 32px 80px -16px rgb(15 20 36 / 0.45), inset 0 1px 0 var(--kv-glass-shine, rgb(255 255 255 / 0.08));
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--kv-glass, #171e30);
+    backdrop-filter: none;
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--kv-glass, #171e30);
+  }
+}
+/* On its own layer behind the bar: a menu opened inside an element that has backdrop-filter can only
+ * blur that element, not the page. The bar must be a stacking context (sticky plus a z-index). */
+@utility kv-glass-bar {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--kv-glass-bar, var(--kv-glass, #171e30)) var(--kv-glass-bar-strength, 82%), transparent);
+    backdrop-filter: blur(16px) saturate(160%);
+    @media (prefers-reduced-transparency: reduce) {
+      background: var(--kv-glass-bar, var(--kv-glass, #171e30));
+      backdrop-filter: none;
+    }
+    @supports not (backdrop-filter: blur(1px)) {
+      background: var(--kv-glass-bar, var(--kv-glass, #171e30));
+    }
+  }
+}
+
 [data-kv-mode="light"] {
+  --kv-glass: #ffffff;
+  --kv-glass-edge: rgb(15 20 36 / 0.12);
+  --kv-glass-shine: rgb(255 255 255 / 0.9);
   --kv-fg: hsl(222 39% 11%);
   --kv-fg-muted: hsl(215 16% 42%);
   --kv-fg-subtle: #627084; /* 4.6:1 on sunken, 5.0:1 on white (was hsl(215 15% 52%), 3.9:1) */
@@ -153,6 +210,9 @@
  * with mode "dark"): restate the dark defaults, which it would otherwise
  * inherit from the light ancestor. Values match the fallbacks above. */
 [data-kv-mode="dark"] {
+  --kv-glass: #171e30;
+  --kv-glass-edge: rgb(255 255 255 / 0.14);
+  --kv-glass-shine: rgb(255 255 255 / 0.08);
   --kv-fg: #ffffff;
   --kv-fg-muted: hsl(215 20% 72%);
   --kv-fg-subtle: hsl(215 20% 65%);
@@ -187,6 +247,9 @@
   --kv-gradient-to: #ff7a2f;
   /* dark surfaces: prototype theme.css */
   --kv-page: #0d0d18;
+  --kv-glass: #1b1b33;
+  --kv-glass-edge: rgb(255 255 255 / 0.14);
+  --kv-glass-shine: rgb(255 255 255 / 0.08);
   --kv-surface: #15152a;
   --kv-surface-2: #1b1b33;
   --kv-sunken: #101020;
@@ -204,6 +267,9 @@
 [data-kv-brand="keenplaza"][data-kv-mode="light"],
 [data-kv-brand="keenplaza"] [data-kv-mode="light"] {
   --kv-page: #f7f7fa;
+  --kv-glass: #ffffff;
+  --kv-glass-edge: rgb(15 20 36 / 0.12);
+  --kv-glass-shine: rgb(255 255 255 / 0.9);
   --kv-surface: #ffffff;
   --kv-surface-2: #fcfcfd;
   --kv-sunken: #f0f0f5;
