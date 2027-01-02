@@ -132,8 +132,8 @@ export { orderApi, logisticsApi, NEXT_ORDER_STATUSES, NEXT_SHIPMENT_STATUSES } f
 export type { Order, OrderLine, OrderOffer, OrderStatus, CheckoutInput, OrderStatusChange, OrderPayment, Invoice, Profit, ProfitReport, Shipment, ShipmentStatus, TrackingEvent, CourierAccount, CodRules, CodOffer, CodConfirmation, CourierOption, PickupLocation, ShippingQuote, WarehouseQuote, BlueDartInput, GstReport, GstReportRow, GstStateTotal, GstHsnTotal, GstSplit } from './api/order';
 export { platformApi, leadsApi, PLATFORM_FLAGS } from './api/platform';
 export type { AuditEntry, Lead, LeadInput } from './api/platform';
-export { paymentApi } from './api/payment';
-export type { PaymentAccount, PaymentMode } from './api/payment';
+export { isTestPayment, paymentApi } from './api/payment';
+export type { PaymentAccount, PaymentMode, PaymentModeChange } from './api/payment';
 
 export { brandColors, radius, shadow, motion, fontFamily, placeholderImage } from './tokens/brand';
 export { THEME_PRESETS, DEFAULT_THEME, STORE_FONTS, isValidTheme, storeFontHref, themeVariables } from './tokens/storeTheme';
