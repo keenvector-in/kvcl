@@ -26,6 +26,14 @@ export interface PaymentModeChange {
   changed_at: string
 }
 
+// The last failed attempt on a payment that is still open. shop: the store's account is the problem, so
+// trying again will not help; reason is then absent.
+export interface FailedPayment {
+  payment_id: string
+  shop: boolean
+  reason?: string
+}
+
 /** Whether an order's payment was made with Razorpay test keys, so no real money moved. */
 export const isTestPayment = (payment?: { key_id?: string } | null): boolean => !!payment?.key_id?.startsWith('rzp_test_')
 
@@ -60,6 +68,9 @@ export function paymentApi(http: HttpClient) {
 
     getWebhookSecret: (tenantId: string, mode?: PaymentMode) =>
       http.request<{ webhook_secret: string }>(`${base(tenantId)}/razorpay/webhook-secret${query(mode)}`, { tenantId }),
+
+    // Storefront: why the last attempt failed, null while there is none or once it is paid. Public, like confirmRazorpay.
+    lastFailure: (tenantId: string, intentId: string) => http.request<{ failure: FailedPayment | null }>(`/v1/pay/razorpay/${intentId}/failure`, { tenantId, auth: false }),
 
     // Storefront: whether paying online now is only a test. Public, like confirmRazorpay.
     storeMode: (tenantId: string) => http.request<{ test: boolean }>('/v1/pay/mode', { tenantId, auth: false })
