@@ -7,6 +7,10 @@ export interface PaymentAccount {
   provider: 'razorpay'
   mode: PaymentMode
   active?: boolean // the mode new payments use; absent from a payment service that keeps only one account
+  // On the active test account of a store that was live: when it goes back to live by itself.
+  return_to_live_at?: string
+  // Why the last try to go back failed; return_to_live_at is then the next try.
+  return_error?: 'invalid_keys' | 'unavailable'
   key_id_masked: string
   webhook_url: string // this tenant's own webhook URL, to paste into Razorpay
   webhook_events: string[]
@@ -14,7 +18,7 @@ export interface PaymentAccount {
   updated_at: string
 }
 
-// The last switch between test and live: who (user id) and when.
+// The last switch between test and live: who (user id; empty for the automatic return to live) and when.
 export interface PaymentModeChange {
   from: PaymentMode
   to: PaymentMode
